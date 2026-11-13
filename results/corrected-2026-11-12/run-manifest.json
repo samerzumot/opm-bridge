@@ -1,0 +1,786 @@
+{
+  "status": "complete",
+  "started_at_utc": "2026-11-12T20:26:45.839715+00:00",
+  "git_commit": "62f8cb30ff9bca0f5415a1a73713d20d229f5a17",
+  "git_status": [
+    "M paper/neuroai2027/factorial_results.py",
+    " M paper/neuroai2027/generate_figures.py",
+    " M paper/neuroai2027/make_supplement.py",
+    " M paper/neuroai2027/short_paper.tex",
+    " M paper/neuroai2027/supplement.tex",
+    " M scripts/run_nottingham_tag_partition_factorial.py",
+    " M tests/test_preprocessing_validation.py",
+    "?? paper/neuroai2027/reviews/"
+  ],
+  "git_diff_sha256": "9ed85954142226c24bc283a079b37a071e55cd6d2621589bf9dab5a06fb91d00",
+  "python": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:54:21) [Clang 16.0.6 ]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "device": "cpu",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "mne": "1.13.2",
+    "einops": "0.8.2",
+    "huggingface-hub": "2.4.0"
+  },
+  "brainomni": {
+    "repository": "OpenTSLab/BrainOmni",
+    "revision": "9a4d3c70495370397ccfbfd6d2496f25647545a5",
+    "checkpoint_path": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/data/validation/huggingface/hub/models--OpenTSLab--BrainOmni/snapshots/9a4d3c70495370397ccfbfd6d2496f25647545a5/tiny/BrainOmni.pt",
+    "checkpoint_sha256": "62c67ba6a84ea0625e67a3b5e7463fe3930bfee88a612a225e9062a052542ffc",
+    "config_path": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/data/validation/huggingface/hub/models--OpenTSLab--BrainOmni/snapshots/9a4d3c70495370397ccfbfd6d2496f25647545a5/tiny/model_cfg.json",
+    "config_sha256": "4b994b38f1a8dccc8136f2b837a8ad2d3ebb028a1af0c527f9e0902a1a5c252e"
+  },
+  "code": {
+    "factorial_runner": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/scripts/run_nottingham_tag_partition_factorial.py",
+    "factorial_runner_sha256": "a6c0d33ef0f1dd9e4ce136a8b6c1ab737f581fdcf6e348417e4ff0596d437776",
+    "event_parser": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/src/opm_bridge/data/nottingham_opm.py",
+    "event_parser_sha256": "763654940f9b2abf946b9f49d77ba73dad225b27f4be2a211024262cc6218b62",
+    "uv_lock_sha256": "e2a5453f8f14ecf0c5387c33902924f5bccf0539b0f11fa7b2ab18f280828b43"
+  },
+  "data_dir": "data/cache/nottingham_corrected_20261112",
+  "subjects": [
+    "sub-101",
+    "sub-102",
+    "sub-103",
+    "sub-104",
+    "sub-105",
+    "sub-106",
+    "sub-107",
+    "sub-108",
+    "sub-109",
+    "sub-110"
+  ],
+  "random_partition_seeds": [
+    42,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109
+  ],
+  "event_sample_offset": -1,
+  "event_onset_validation": "passed",
+  "caches": [
+    {
+      "subject_id": "sub-101",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-101_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "a181fe2c367457bf87179776fd2c077528578f6f820adaadff0069cbfb39160a",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-101_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "a46f992f61974c96d1db20f0497af31229ca1868f34bdbb89a517de07299c9c5",
+      "shape": [
+        84,
+        176,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_meg.dat:read_prefix": "430c621ec547ad81c8489180b68154c79ffc9997580e6e9b13ca75560987eaa9",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_channels_proc.tsv": "c840c43a9f3371b74d50befd66ba91a3ca48dca6bae7faa3896ef2ee81b5ffb0",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_events.tsv": "1d23f40b6c9672d566b93c1c586dbe22ad914ef08050f9f56a7739c0f0811c3d",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_meg_read_info.txt": "d20928ecdd82b7eabd191cf851e52db981f02db276a05eb46d27495811c6affa",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_meg.json": "1f618f46b37e843b0d0b22703f9e5bfb3e903c24bbad6a4dfe4bbfb9ac94c12c"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-102",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-102_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "89f4ea58cec6402ed98a21fe118f652bf407d39b5621f12e1d9c4967e1cda861",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-102_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "d84704e0120b2a1382efe3b7f420011ec975fdf668d6a071f9260a0432e7ccb0",
+      "shape": [
+        84,
+        170,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-102/ses-001/meg/sub-102_ses-001_task-braille_run-001_meg.dat:read_prefix": "0da07d19251f7e19ba04f2b02e7716958f5c87b47157c609642dab3c1b7702e0",
+          "Adults/sub-102/ses-001/meg/sub-102_ses-001_task-braille_run-001_channels_proc.tsv": "86ed9d5650847292076dbabc9ba083390cab4a155faad4102bd83e9c89deb026",
+          "Adults/sub-102/ses-001/meg/sub-102_ses-001_task-braille_run-001_events.tsv": "1d4d421f72a5ff156171c73aa6415aec7a423229afc6b7b0475d1a1d78bae868",
+          "Adults/sub-102/ses-001/meg/sub-102_ses-001_task-braille_run-001_meg_read_info.txt": "6095e6d028c6a912accfe98bd0059caf8d4fb3117145762affb8ea46bd2d6f65",
+          "Adults/sub-102/ses-001/meg/sub-102_ses-001_task-braille_run-001_meg.json": "5b3ec1fcfa6e8814949453a1e7a9df5049f361891348035eb13e1c17d6ccc792"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-103",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-103_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "ddaef96b106efdcd3e3444840eaa4149554a5a2c17a457c0f3f5f6cf6750983b",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-103_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "cc456e030af51ec1745fd7d87e1f94c5289615781261179d34c1af4467035c26",
+      "shape": [
+        84,
+        174,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-103/ses-001/meg/sub-103_ses-001_task-braille_run-001_meg.dat:read_prefix": "0e7e6a8b5e8365902354f40c5185d5b6b419eddbdd433753081fa9833f27d0d1",
+          "Adults/sub-103/ses-001/meg/sub-103_ses-001_task-braille_run-001_channels_proc.tsv": "3a680c93d6451120850a648b7846509c3baba9a2a0523de61bd4e47026aeff71",
+          "Adults/sub-103/ses-001/meg/sub-103_ses-001_task-braille_run-001_events.tsv": "a55a27263fdf621b0727edb32b6c9d8ad484db06549be98110990aff09b936ca",
+          "Adults/sub-103/ses-001/meg/sub-103_ses-001_task-braille_run-001_meg_read_info.txt": "88967bcf41f8241b1a85a721bfd0c87f20b05dfc5f548bfd4d7a9ea55899d149",
+          "Adults/sub-103/ses-001/meg/sub-103_ses-001_task-braille_run-001_meg.json": "4cb4b5dba63846a687f6bcdb1fd29084ead90d750781f95007e6946c2f8bb20e"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-104",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-104_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "95c76d72de1c03c6031aa394c59790d287dd5d103f607c04e954695f47728978",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-104_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "04073ed3e12b9e6bc5e7c9ea404983785eaccd2f92138160d7c70056d15d7e4d",
+      "shape": [
+        84,
+        171,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-104/ses-001/meg/sub-104_ses-001_task-braille_run-001_meg.dat:read_prefix": "537f90b1cd676852976b9f5d3bdf6ad07a7f24796cdd6b39024f4c2778d6f281",
+          "Adults/sub-104/ses-001/meg/sub-104_ses-001_task-braille_run-001_channels_proc.tsv": "b1c8687e7203457e3a6602e6d1439183f1de25b9e3c480e793ae071ff5c1d0a3",
+          "Adults/sub-104/ses-001/meg/sub-104_ses-001_task-braille_run-001_events.tsv": "25de3305ea5a0a0e70f1ab444571c555523b804bc6762698893bb1fd172c041a",
+          "Adults/sub-104/ses-001/meg/sub-104_ses-001_task-braille_run-001_meg_read_info.txt": "127e405eaa651dc5c6e366ac1975a480429ebc02e32edb284364d1dbc18f5360",
+          "Adults/sub-104/ses-001/meg/sub-104_ses-001_task-braille_run-001_meg.json": "504ec64c7ec9318f63bef19a78dbcbbc2e24816ed752f7e74d368cc7587ee02c"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-105",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-105_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "56a4cefe9f8eb9393e1648f0e63b5bc4fd0cc067503f833bc6573711566ad6a5",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-105_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "24665c8a281e58b40ded845fdd789087b61127fc3596f1544dd008449cc79ebb",
+      "shape": [
+        84,
+        156,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-105/ses-001/meg/sub-105_ses-001_task-braille_run-001_meg.dat:read_prefix": "7d1b1183725f874b245bef4cb04af77c771d2e68980ce1c58d6baf857c047991",
+          "Adults/sub-105/ses-001/meg/sub-105_ses-001_task-braille_run-001_channels_proc.tsv": "b0820d4c6710f461eecf92fec85eaf0a8e383b52e82c677d596fa6f84872cb5f",
+          "Adults/sub-105/ses-001/meg/sub-105_ses-001_task-braille_run-001_events.tsv": "06cd4f7141c8104067e323ac5ca34f27361ab700f02dc8af6d7a5d05c82fccda",
+          "Adults/sub-105/ses-001/meg/sub-105_ses-001_task-braille_run-001_meg_read_info.txt": "c928421252f4dd8075d63f3c17587a608924de6cb08c2b6ac1952c0fa25844bd",
+          "Adults/sub-105/ses-001/meg/sub-105_ses-001_task-braille_run-001_meg.json": "cf1bf48157f0c30967503072176cd7e7d43f3342337c4d35016f20996845fcb9"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-106",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-106_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "a4d088ef87edba0867a5d25029268f99b5b0147ed99b054cd3600e37658d09af",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-106_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "91a5bcc19cedeb6a70a4425a81f3f80724492559e43a6075f089292f516c6353",
+      "shape": [
+        84,
+        156,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-106/ses-001/meg/sub-106_ses-001_task-braille_run-001_meg.dat:read_prefix": "78c595dbf5ce096e2053c8dca3cb15189c025db67075b4b4b14cfcfb8a0d9694",
+          "Adults/sub-106/ses-001/meg/sub-106_ses-001_task-braille_run-001_channels_proc.tsv": "b0820d4c6710f461eecf92fec85eaf0a8e383b52e82c677d596fa6f84872cb5f",
+          "Adults/sub-106/ses-001/meg/sub-106_ses-001_task-braille_run-001_events.tsv": "bececcb60f456d00d3da42f1e784f722e83ffddcc8c02699a42c81107f0a60b0",
+          "Adults/sub-106/ses-001/meg/sub-106_ses-001_task-braille_run-001_meg_read_info.txt": "396cabb8123c19b941f6ae439dbc4dd8c6db5366d1698757a7af310bdc52df4d",
+          "Adults/sub-106/ses-001/meg/sub-106_ses-001_task-braille_run-001_meg.json": "c8a0572efd1ed4e8388d7ef3ef063c22ca137f342aea64968b1fec8bba514515"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-107",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-107_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "404fccbbd839c401ce321c18ef35d2f502187ac29f0588697101616fa753b4d9",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-107_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "2233eac26ea49d4f3d2477b5b2e1e53bedd93079d2180b7360976cedf2942eea",
+      "shape": [
+        84,
+        161,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-107/ses-001/meg/sub-107_ses-001_task-braille_run-001_meg.dat:read_prefix": "9ee15150cc1dfd711de8ab4f7322ef751544c44742c8ca85f45c35d787c1cdde",
+          "Adults/sub-107/ses-001/meg/sub-107_ses-001_task-braille_run-001_channels_proc.tsv": "c7009e735ce6b6c8ea3a1920586ed268e6929c8e802ac7ae1f7f3c61bf94da5e",
+          "Adults/sub-107/ses-001/meg/sub-107_ses-001_task-braille_run-001_events.tsv": "51aa58cf4e76225a0e6ef9393a3a2fff1f81adb8a206bbf1494fe58c34211156",
+          "Adults/sub-107/ses-001/meg/sub-107_ses-001_task-braille_run-001_meg_read_info.txt": "2013d4563c56fd2bb229c3d8c2ea98ff90e1eaf02a0d57dbd05457cd2051534d",
+          "Adults/sub-107/ses-001/meg/sub-107_ses-001_task-braille_run-001_meg.json": "ea23c02b981f993b10703b79b76b4e0183959418c34574d92f3cee89fbd611f9"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-108",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-108_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "7f5538e532d7e617a5a92c5ca29ebae973a6618e44981f19b43b49a51ab05ed2",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-108_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "69fdb82bf121efd437a37b9b671718797af32d5d9a65e75e43257dbdbba81699",
+      "shape": [
+        84,
+        155,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-108/ses-001/meg/sub-108_ses-001_task-braille_run-001_meg.dat:read_prefix": "aa3438e20b1d73e3c5d6c451a6f273c722813aa8e17adeafbebfc9a2c993277b",
+          "Adults/sub-108/ses-001/meg/sub-108_ses-001_task-braille_run-001_channels_proc.tsv": "92be699a41219b2ec8d2e5a32598eab98735a5b011353b3a843f038c9054ae74",
+          "Adults/sub-108/ses-001/meg/sub-108_ses-001_task-braille_run-001_events.tsv": "ac5e407fac38316e19c113a1b4f95bf75b62a37fc34981e07217a3f64df7edf8",
+          "Adults/sub-108/ses-001/meg/sub-108_ses-001_task-braille_run-001_meg_read_info.txt": "38405d0303f50c5436acf03cb4b640b161308f04e6483e766df7593882bf74ba",
+          "Adults/sub-108/ses-001/meg/sub-108_ses-001_task-braille_run-001_meg.json": "f3ca7320e5c1943d429a090a5e56b0ce0c9e37a8f5f3956b8b578110230b06cc"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-109",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-109_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "953617dc81c8d27e178db231ede5e68548067542bb61a60a5b4400a7e4c755d4",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-109_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "b946c9b7c1c8365551fa8abfb2dfa9b2761e9d4ffc68eaf93c34b8b05e198f25",
+      "shape": [
+        84,
+        156,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-109/ses-001/meg/sub-109_ses-001_task-braille_run-001_meg.dat:read_prefix": "331c0a6b0d073f61af2734567f5cbdc685eacf36461360df0f45e8bcef3ba57d",
+          "Adults/sub-109/ses-001/meg/sub-109_ses-001_task-braille_run-001_channels_proc.tsv": "439a0969d43aa734c2f3b6610e3e7dff054b4aca38f11133b949f304951de63b",
+          "Adults/sub-109/ses-001/meg/sub-109_ses-001_task-braille_run-001_events.tsv": "f623bca6e3b8e02fc6e8f52f78ba29708bb98dd26d83f8e04e171557bba88987",
+          "Adults/sub-109/ses-001/meg/sub-109_ses-001_task-braille_run-001_meg_read_info.txt": "4387473c38adc7615a906149661ed9882a4d10d7c8582556961f930b045949a3",
+          "Adults/sub-109/ses-001/meg/sub-109_ses-001_task-braille_run-001_meg.json": "23acc46574d8cba746cc10bfebd2423344da595bb8ffc571eeb1eac38f657d1f"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    },
+    {
+      "subject_id": "sub-110",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-110_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "0b78c80555672f9a95161d150455a6603751922053dad7fbb3a37ad43be5318f",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-110_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "e5a9c67531a2a4be8256762f66ddde32f9e8c0ee9fe2eeba4e2385aabeaa0492",
+      "shape": [
+        84,
+        156,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-110/ses-001/meg/sub-110_ses-001_task-braille_run-001_meg.dat:read_prefix": "ea70e224dfb95d296e0e6c1444e6cd99e52e574af992ca89630ad169c50e84c4",
+          "Adults/sub-110/ses-001/meg/sub-110_ses-001_task-braille_run-001_channels_proc.tsv": "439a0969d43aa734c2f3b6610e3e7dff054b4aca38f11133b949f304951de63b",
+          "Adults/sub-110/ses-001/meg/sub-110_ses-001_task-braille_run-001_events.tsv": "e6302ad2525c02b0079921a3fb23253cb0f600730b9a02ab9ea32f5474ebc73a",
+          "Adults/sub-110/ses-001/meg/sub-110_ses-001_task-braille_run-001_meg_read_info.txt": "6c26743780095dc6c9afb5e5489909267e7b4847a280e5b6d78fabc7d5a148a2",
+          "Adults/sub-110/ses-001/meg/sub-110_ses-001_task-braille_run-001_meg.json": "40b225254e0fa420062d71f92f5f898837935b74a8e20de85f5868cd4dba7390"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    }
+  ],
+  "result_path": "results/corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json",
+  "subject_checkpoint_dir": "results/corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds-subjects",
+  "completed_at_utc": "2026-11-13T12:22:23.706045+00:00",
+  "result_sha256": "5b41522dc241a4f1cfb898fe2ecd8662aa478430b6b1fdba8df6184348fb9a4d"
+}

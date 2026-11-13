@@ -1,0 +1,129 @@
+{
+  "status": "complete",
+  "started_at_utc": "2026-11-12T19:26:12.164751+00:00",
+  "git_commit": "62f8cb30ff9bca0f5415a1a73713d20d229f5a17",
+  "git_status": [
+    "M paper/neuroai2027/factorial_results.py",
+    " M paper/neuroai2027/generate_figures.py",
+    " M paper/neuroai2027/make_supplement.py",
+    " M paper/neuroai2027/short_paper.tex",
+    " M paper/neuroai2027/supplement.tex",
+    " M scripts/run_nottingham_tag_partition_factorial.py",
+    " M tests/test_preprocessing_validation.py",
+    "?? paper/neuroai2027/reviews/"
+  ],
+  "git_diff_sha256": "768b2ba7c929f4d89bceecc9e55eae84be3cf7a88e2db34d8671be3f245b8ffe",
+  "python": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:54:21) [Clang 16.0.6 ]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "device": "cpu",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "mne": "1.13.2",
+    "einops": "0.8.2",
+    "huggingface-hub": "2.4.0"
+  },
+  "brainomni": {
+    "repository": "OpenTSLab/BrainOmni",
+    "revision": "9a4d3c70495370397ccfbfd6d2496f25647545a5",
+    "checkpoint_path": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/data/validation/huggingface/hub/models--OpenTSLab--BrainOmni/snapshots/9a4d3c70495370397ccfbfd6d2496f25647545a5/tiny/BrainOmni.pt",
+    "checkpoint_sha256": "62c67ba6a84ea0625e67a3b5e7463fe3930bfee88a612a225e9062a052542ffc",
+    "config_path": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/data/validation/huggingface/hub/models--OpenTSLab--BrainOmni/snapshots/9a4d3c70495370397ccfbfd6d2496f25647545a5/tiny/model_cfg.json",
+    "config_sha256": "4b994b38f1a8dccc8136f2b837a8ad2d3ebb028a1af0c527f9e0902a1a5c252e"
+  },
+  "code": {
+    "factorial_runner": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/scripts/run_nottingham_tag_partition_factorial.py",
+    "factorial_runner_sha256": "96723ef5c9481d229550ad8ba1abfc91492e785cc176d3a2460821d7429fcbdc",
+    "event_parser": "/Users/marziehzare/Desktop/papers/done/opm-bridge-latest/src/opm_bridge/data/nottingham_opm.py",
+    "event_parser_sha256": "763654940f9b2abf946b9f49d77ba73dad225b27f4be2a211024262cc6218b62",
+    "uv_lock_sha256": "e2a5453f8f14ecf0c5387c33902924f5bccf0539b0f11fa7b2ab18f280828b43"
+  },
+  "data_dir": "data/cache/nottingham_corrected_20261112",
+  "subjects": [
+    "sub-101"
+  ],
+  "random_partition_seeds": [
+    42
+  ],
+  "event_sample_offset": -1,
+  "event_onset_validation": "passed",
+  "caches": [
+    {
+      "subject_id": "sub-101",
+      "cache_path": "data/cache/nottingham_corrected_20261112/sub-101_ses-001_task-braille_run-001_256hz.pt",
+      "cache_sha256": "a181fe2c367457bf87179776fd2c077528578f6f820adaadff0069cbfb39160a",
+      "qc_path": "data/cache/nottingham_corrected_20261112/sub-101_ses-001_task-braille_run-001_256hz.qc.json",
+      "qc_sha256": "a46f992f61974c96d1db20f0497af31229ca1868f34bdbb89a517de07299c9c5",
+      "shape": [
+        84,
+        176,
+        512
+      ],
+      "label_counts": [
+        42,
+        42
+      ],
+      "provenance": {
+        "pipeline_version": "2-svd-hfc-qc",
+        "dataset": "nottingham_adults",
+        "settings": {
+          "bandpass_hz": [
+            1.0,
+            45.0
+          ],
+          "notch_hz": [
+            50.0,
+            100.0
+          ],
+          "epoch_window_sec": [
+            -0.2,
+            1.8
+          ],
+          "sfreq_target": 256.0
+        },
+        "filter": {
+          "method": "fir",
+          "phase": "zero",
+          "fir_design": "firwin",
+          "fir_window": "hamming"
+        },
+        "versions": {
+          "mne": "1.13.2",
+          "numpy": "2.5.4",
+          "scipy": "1.18.1"
+        },
+        "sources": {
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_meg.dat:read_prefix": "430c621ec547ad81c8489180b68154c79ffc9997580e6e9b13ca75560987eaa9",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_channels_proc.tsv": "c840c43a9f3371b74d50befd66ba91a3ca48dca6bae7faa3896ef2ee81b5ffb0",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_events.tsv": "1d23f40b6c9672d566b93c1c586dbe22ad914ef08050f9f56a7739c0f0811c3d",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_meg_read_info.txt": "d20928ecdd82b7eabd191cf851e52db981f02db276a05eb46d27495811c6affa",
+          "Adults/sub-101/ses-001/meg/sub-101_ses-001_task-braille_run-001_meg.json": "1f618f46b37e843b0d0b22703f9e5bfb3e903c24bbad6a4dfe4bbfb9ac94c12c"
+        },
+        "archive": "https://zenodo.org/api/records/11126593/files/Adults.zip/content",
+        "stream_seconds": null,
+        "sfreq_raw": 1200.0,
+        "unit_assumption": "fT",
+        "baseline_sec": [
+          -0.2,
+          0.0
+        ],
+        "sample_index_convention": "one-based source samples converted to zero-based, verified against onset",
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "soft_hfc_alpha": null,
+        "order": [
+          "channel_selection",
+          "temporal_filters",
+          "epoch_baseline",
+          "resample"
+        ]
+      }
+    }
+  ],
+  "result_path": "results/corrected-2026-11-12/pilot-sub-101.json",
+  "subject_checkpoint_dir": "results/corrected-2026-11-12/pilot-sub-101-subjects",
+  "completed_at_utc": "2026-11-12T20:24:38.878875+00:00",
+  "result_sha256": "54344385ee3683bc2e48416110544459a1d74592c2e55e2f5932b4fba30ad5f7"
+}

@@ -14,8 +14,16 @@ This script executes:
 
 from __future__ import annotations
 
+import argparse
+import hashlib
+import importlib.metadata
 import json
+import platform
+import subprocess
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict, List, Tuple
 
 import numpy as np
@@ -30,7 +38,13 @@ from opm_bridge.eval.metrics import (
     subject_bootstrap_ci,
 )
 from opm_bridge.models.baselines import ClassicalBandPowerDecoder
-from opm_bridge.models.wrapper import load_brainomni_backbone
+from huggingface_hub import hf_hub_download
+
+from opm_bridge.models.wrapper import (
+    BRAINOMNI_HF_REPO,
+    BRAINOMNI_HF_REVISION,
+    load_brainomni_backbone,
+)
 from opm_bridge.preprocessing.sensor_mapping import (
     apply_soft_hfc,
     normalize_sensor_positions,
@@ -39,6 +53,95 @@ from opm_bridge.preprocessing.sensor_mapping import (
 )
 
 torch.serialization.add_safe_globals([SensorMetadata, CoordinateFrame])
+
+
+def sha256_file(path: str | Path) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def validate_corrected_cache(path: str | Path) -> dict:
+    """Refuse caches that do not prove the corrected Nottingham event convention."""
+    cache_path = Path(path)
+    qc_path = cache_path.with_suffix(".qc.json")
+    if not qc_path.exists():
+        raise ValueError(f"Missing QC sidecar for {cache_path}")
+
+    payload = torch.load(cache_path, map_location="cpu", weights_only=False)
+    qc = json.loads(qc_path.read_text())
+    cache_prov = payload.get("preprocessing", {})
+    qc_prov = qc.get("provenance", {})
+    for name, prov in (("cache", cache_prov), ("QC", qc_prov)):
+        if prov.get("event_sample_offset") != -1:
+            raise ValueError(f"{name} provenance lacks event_sample_offset=-1: {cache_path}")
+        if prov.get("event_onset_validation") != "passed":
+            raise ValueError(f"{name} provenance lacks passed onset validation: {cache_path}")
+        if prov.get("stream_seconds") is not None:
+            raise ValueError(f"{name} provenance is a truncated stream: {cache_path}")
+        if prov.get("pipeline_version") != "2-svd-hfc-qc":
+            raise ValueError(f"Unexpected pipeline version in {name}: {cache_path}")
+
+    x = payload["x_raw_ft"]
+    labels = payload["labels"]
+    if tuple(x.shape)[0] != 84 or tuple(x.shape)[2] != 512:
+        raise ValueError(f"Expected 84 x C x 512 cache, got {tuple(x.shape)}: {cache_path}")
+    counts = torch.bincount(labels.to(torch.int64), minlength=2).tolist()
+    if counts != [42, 42]:
+        raise ValueError(f"Expected balanced 42/42 labels, got {counts}: {cache_path}")
+    if not 155 <= tuple(x.shape)[1] <= 176:
+        raise ValueError(f"Unexpected retained channel count {tuple(x.shape)[1]}: {cache_path}")
+    if payload.get("subject_id") not in cache_path.name:
+        raise ValueError(f"Subject ID does not match cache filename: {cache_path}")
+    if cache_prov != qc_prov:
+        raise ValueError(f"Cache and QC provenance differ: {cache_path}")
+
+    return {
+        "subject_id": payload["subject_id"],
+        "cache_path": str(cache_path),
+        "cache_sha256": sha256_file(cache_path),
+        "qc_path": str(qc_path),
+        "qc_sha256": sha256_file(qc_path),
+        "shape": list(x.shape),
+        "label_counts": counts,
+        "provenance": cache_prov,
+    }
+
+
+def subject_ci(values: np.ndarray):
+    """Return a cohort CI, or a point-only summary for an explicit n=1 pilot."""
+    values = np.asarray(values, dtype=np.float64)
+    if values.ndim != 1:
+        raise ValueError(f"Expected one value per subject, got shape {values.shape}")
+    if len(values) == 1:
+        point = float(values[0])
+        return SimpleNamespace(mean=point, ci_low=point, ci_high=point)
+    return subject_bootstrap_ci(values, n_resamples=10_000, rng_seed=42)
+
+
+def resolve_device(name: str) -> torch.device:
+    if name == "auto":
+        if torch.backends.mps.is_available():
+            return torch.device("mps")
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        return torch.device("cpu")
+    if name == "mps" and not torch.backends.mps.is_available():
+        raise ValueError("MPS was requested but is unavailable")
+    if name == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA was requested but is unavailable")
+    return torch.device(name)
+
+
+def git_output(*args: str) -> str:
+    return subprocess.check_output(["git", *args], text=True).strip()
+
+
+def package_versions() -> dict:
+    names = ["torch", "numpy", "scipy", "scikit-learn", "mne", "einops", "huggingface-hub"]
+    return {name: importlib.metadata.version(name) for name in names}
 
 
 def compute_per_trial_pcc(rec: torch.Tensor, raw: torch.Tensor) -> np.ndarray:
@@ -71,13 +174,8 @@ def reconstruct_and_encode_partition(
     device: torch.device,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
     """Pass a channel subset through BrainTokenizer and return (reconstructed_sub, latents_sub)."""
+    x_rec = reconstruct_partition(backbone, x_sub, pos_sub, st_sub)
     tok = backbone.tokenizer
-    x_unf = tok.unfold(x_sub, overlap_ratio=0.0)
-    se = tok.sensor_embed(pos_sub, st_sub)
-    feat = tok.encoder(x_unf, se)
-    q_feat, _, _ = tok.quantizer(feat)
-    x_rec = tok.decoder(q_feat, se).float()
-
     # Latent encoding for linear probe
     feat_tok, _ = tok.tokenize(x_sub, pos_sub, st_sub, backbone.overlap_ratio)
     c_lat = feat_tok.shape[1]
@@ -89,9 +187,100 @@ def reconstruct_and_encode_partition(
     return x_rec, h
 
 
-def run_benchmark():
-    device = torch.device("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
+def reconstruct_partition(
+    backbone: torch.nn.Module,
+    x_sub: torch.Tensor,
+    pos_sub: torch.Tensor,
+    st_sub: torch.Tensor,
+) -> torch.Tensor:
+    """Reconstruct a partition without computing unused downstream latents."""
+    tok = backbone.tokenizer
+    x_unf = tok.unfold(x_sub, overlap_ratio=0.0)
+    se = tok.sensor_embed(pos_sub, st_sub)
+    feat = tok.encoder(x_unf, se)
+    q_feat, _, _ = tok.quantizer(feat)
+    return tok.decoder(q_feat, se).float()
+
+
+def run_benchmark(
+    data_dir: str | Path,
+    out_file: str | Path,
+    manifest_out: str | Path,
+    subjects_requested: List[str],
+    seeds: List[int],
+    device_name: str = "auto",
+):
+    device = resolve_device(device_name)
     print(f"Device: {device} | Loading BrainOmni backbones...")
+
+    data_dir = Path(data_dir)
+    out_file = Path(out_file)
+    manifest_out = Path(manifest_out)
+    if 42 not in seeds:
+        raise ValueError("Seed 42 is required for the primary random-partition contrast")
+
+    pt_files = [data_dir / f"{s}_ses-001_task-braille_run-001_256hz.pt" for s in subjects_requested]
+    missing = [str(p) for p in pt_files if not p.exists()]
+    if missing:
+        raise FileNotFoundError(f"Missing requested corrected caches: {missing}")
+    cache_records = [validate_corrected_cache(p) for p in pt_files]
+    found_subjects = [r["subject_id"] for r in cache_records]
+    if found_subjects != subjects_requested:
+        raise ValueError(f"Cache subjects {found_subjects} do not match requested order {subjects_requested}")
+
+    checkpoint_path = Path(hf_hub_download(
+        BRAINOMNI_HF_REPO,
+        "tiny/BrainOmni.pt",
+        revision=BRAINOMNI_HF_REVISION,
+    ))
+    config_path = Path(hf_hub_download(
+        BRAINOMNI_HF_REPO,
+        "tiny/model_cfg.json",
+        revision=BRAINOMNI_HF_REVISION,
+    ))
+    script_path = Path(__file__).resolve()
+    parser_path = Path(__file__).resolve().parents[1] / "src/opm_bridge/data/nottingham_opm.py"
+    lock_path = Path(__file__).resolve().parents[1] / "uv.lock"
+    git_status = git_output("status", "--short")
+    git_diff = subprocess.check_output(["git", "diff", "--binary"])
+    manifest = {
+        "status": "running",
+        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+        "git_commit": git_output("rev-parse", "HEAD"),
+        "git_status": git_status.splitlines(),
+        "git_diff_sha256": hashlib.sha256(git_diff).hexdigest(),
+        "python": sys.version,
+        "platform": platform.platform(),
+        "device": str(device),
+        "packages": package_versions(),
+        "brainomni": {
+            "repository": BRAINOMNI_HF_REPO,
+            "revision": BRAINOMNI_HF_REVISION,
+            "checkpoint_path": str(checkpoint_path),
+            "checkpoint_sha256": sha256_file(checkpoint_path),
+            "config_path": str(config_path),
+            "config_sha256": sha256_file(config_path),
+        },
+        "code": {
+            "factorial_runner": str(script_path),
+            "factorial_runner_sha256": sha256_file(script_path),
+            "event_parser": str(parser_path),
+            "event_parser_sha256": sha256_file(parser_path),
+            "uv_lock_sha256": sha256_file(lock_path),
+        },
+        "data_dir": str(data_dir),
+        "subjects": subjects_requested,
+        "random_partition_seeds": seeds,
+        "event_sample_offset": -1,
+        "event_onset_validation": "passed",
+        "caches": cache_records,
+        "result_path": str(out_file),
+    }
+    checkpoint_dir = out_file.parent / f"{out_file.stem}-subjects"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    manifest["subject_checkpoint_dir"] = str(checkpoint_dir)
+    manifest_out.parent.mkdir(parents=True, exist_ok=True)
+    manifest_out.write_text(json.dumps(manifest, indent=2) + "\n")
 
     bb_pt = load_brainomni_backbone("tiny", True, True).to(device)
     bb_rand = load_brainomni_backbone("tiny", False, False).to(device)
@@ -99,17 +288,39 @@ def run_benchmark():
     bb_rand.eval()
     dec = ClassicalBandPowerDecoder(sfreq=256.0)
 
-    pt_files = sorted(Path("data/cache/nottingham").glob("sub-1*_256hz.pt"))
-    assert len(pt_files) == 10, f"Expected 10 adult subjects, found {len(pt_files)}"
-
-    SEEDS = [42, 101, 102, 103, 104, 105, 106, 107, 108, 109]
+    SEEDS = seeds
     BATCH_SIZE = 16
 
     # Results container
     # Structure: [subject][filter][tag][mode] -> metrics
     all_subject_data: Dict[str, dict] = {}
+    cache_by_subject = {record["subject_id"]: record for record in cache_records}
 
     for p in pt_files:
+        subject_id = p.name.split("_", 1)[0]
+        checkpoint_path = checkpoint_dir / f"{subject_id}.json"
+        checkpoint_identity = {
+            "schema_version": 1,
+            "subject_id": subject_id,
+            "cache_sha256": cache_by_subject[subject_id]["cache_sha256"],
+            "factorial_runner_sha256": manifest["code"]["factorial_runner_sha256"],
+            "brainomni_checkpoint_sha256": manifest["brainomni"]["checkpoint_sha256"],
+            "random_partition_seeds": SEEDS,
+            "event_sample_offset": -1,
+            "event_onset_validation": "passed",
+        }
+        if checkpoint_path.exists():
+            checkpoint = json.loads(checkpoint_path.read_text())
+            observed_identity = {key: checkpoint.get(key) for key in checkpoint_identity}
+            if observed_identity != checkpoint_identity:
+                raise ValueError(
+                    f"Refusing stale or incompatible subject checkpoint {checkpoint_path}: "
+                    f"expected {checkpoint_identity}, got {observed_identity}"
+                )
+            all_subject_data[subject_id] = checkpoint["results"]
+            print(f"\n--- Resumed completed Subject: {subject_id} from {checkpoint_path} ---")
+            continue
+
         d = torch.load(p, weights_only=False)
         sub = d["subject_id"]
         x_raw_ft = d["x_raw_ft"].numpy()  # (84, C, 512)
@@ -333,29 +544,38 @@ def run_benchmark():
                                 p_grp = pb.index_select(dim=1, index=idx_t)
                                 s_grp = sb.index_select(dim=1, index=idx_t)
 
-                                rec_sub, h_pt_sub = reconstruct_and_encode_partition(bb_pt, x_grp, p_grp, s_grp, device)
+                                if seed == 42:
+                                    rec_sub, h_pt_sub = reconstruct_and_encode_partition(
+                                        bb_pt, x_grp, p_grp, s_grp, device
+                                    )
+                                    h_pt_groups.append(h_pt_sub)
+                                    _, h_rand_sub = reconstruct_and_encode_partition(
+                                        bb_rand, x_grp, p_grp, s_grp, device
+                                    )
+                                    h_rand_groups.append(h_rand_sub)
+                                else:
+                                    rec_sub = reconstruct_partition(bb_pt, x_grp, p_grp, s_grp)
                                 x_rec_full.index_copy_(dim=1, index=idx_t, source=rec_sub)
-                                h_pt_groups.append(h_pt_sub)
-
-                                _, h_rand_sub = reconstruct_and_encode_partition(bb_rand, x_grp, p_grp, s_grp, device)
-                                h_rand_groups.append(h_rand_sub)
 
                             trial_pccs = compute_per_trial_pcc(x_rec_full, x_tgt_full)
                             all_trial_pccs.extend(trial_pccs.tolist())
                             all_batch_pccs.append(float(np.mean(trial_pccs)))
 
-                            h_pt_cat = torch.cat(h_pt_groups, dim=1)
-                            latents_pt_list.append(h_pt_cat[:, :, 1:3, :].mean(dim=2).reshape(b_curr, -1).cpu().numpy())
-
-                            h_rand_cat = torch.cat(h_rand_groups, dim=1)
-                            latents_rand_list.append(h_rand_cat[:, :, 1:3, :].mean(dim=2).reshape(b_curr, -1).cpu().numpy())
-
-                    emb_pt = np.concatenate(latents_pt_list, axis=0)
-                    emb_rand = np.concatenate(latents_rand_list, axis=0)
+                            if seed == 42:
+                                h_pt_cat = torch.cat(h_pt_groups, dim=1)
+                                latents_pt_list.append(
+                                    h_pt_cat[:, :, 1:3, :].mean(dim=2).reshape(b_curr, -1).cpu().numpy()
+                                )
+                                h_rand_cat = torch.cat(h_rand_groups, dim=1)
+                                latents_rand_list.append(
+                                    h_rand_cat[:, :, 1:3, :].mean(dim=2).reshape(b_curr, -1).cpu().numpy()
+                                )
 
                     # Only compute linear probe on seed 42 to match existing setup, or on all
                     fold_scores = {"pretrained_linear_probe": [], "control_a_linear_probe": [], "classical_bandpower": []}
                     if seed == 42:
+                        emb_pt = np.concatenate(latents_pt_list, axis=0)
+                        emb_rand = np.concatenate(latents_rand_list, axis=0)
                         for tr_idx, te_idx in skf.split(x_norm, y):
                             for arm_name, feat_mat in [
                                 ("pretrained_linear_probe", emb_pt),
@@ -378,6 +598,10 @@ def run_benchmark():
                 print(f"  [{filter_name.upper()} | {tag_name.upper()}] Mono: {mono_p:.4f} -> Rand(s42): {rnd_p:.4f} -> Axis: {axis_p:.4f} | Diff(Axis-Rand): {axis_p - rnd_p:+.4f}")
 
         all_subject_data[sub] = sub_results
+        checkpoint_path.write_text(
+            json.dumps({**checkpoint_identity, "results": sub_results}, indent=2) + "\n"
+        )
+        print(f"  Saved subject checkpoint: {checkpoint_path}")
 
     # Cohort Analysis and Bootstrap CIs
     subjects = sorted(all_subject_data.keys())
@@ -389,7 +613,7 @@ def run_benchmark():
             cohort_summary[filter_name][tag_name] = {}
             for mode in ("monolithic", "axis_partitioned", "radial_only_z", "tangential_only_xy"):
                 pcc_arr = np.array([all_subject_data[s][filter_name][tag_name][mode]["pcc_trial_weighted"] for s in subjects])
-                ci = subject_bootstrap_ci(pcc_arr, n_resamples=10_000, rng_seed=42)
+                ci = subject_ci(pcc_arr)
                 cohort_summary[filter_name][tag_name][mode] = {
                     "mean": ci.mean,
                     "ci_low": ci.ci_low,
@@ -400,7 +624,7 @@ def run_benchmark():
             rnd_summary = {}
             for seed in SEEDS:
                 pcc_arr = np.array([all_subject_data[s][filter_name][tag_name]["random_partitions"][str(seed)]["pcc_trial_weighted"] for s in subjects])
-                ci = subject_bootstrap_ci(pcc_arr, n_resamples=10_000, rng_seed=42)
+                ci = subject_ci(pcc_arr)
                 rnd_summary[str(seed)] = {
                     "mean": ci.mean,
                     "ci_low": ci.ci_low,
@@ -419,17 +643,17 @@ def run_benchmark():
 
             # Axis vs Random (Seed 42)
             diff_axis_rnd = axis_arr - rnd42_arr
-            ci_axis_rnd = subject_bootstrap_ci(diff_axis_rnd, n_resamples=10_000, rng_seed=42)
+            ci_axis_rnd = subject_ci(diff_axis_rnd)
             p_axis_rnd = compute_paired_permutation_p_value(diff_axis_rnd)
 
             # Random (Seed 42) vs Mono
             diff_rnd_mono = rnd42_arr - mono_arr
-            ci_rnd_mono = subject_bootstrap_ci(diff_rnd_mono, n_resamples=10_000, rng_seed=42)
+            ci_rnd_mono = subject_ci(diff_rnd_mono)
             p_rnd_mono = compute_paired_permutation_p_value(diff_rnd_mono)
 
             # Axis vs Mono
             diff_axis_mono = axis_arr - mono_arr
-            ci_axis_mono = subject_bootstrap_ci(diff_axis_mono, n_resamples=10_000, rng_seed=42)
+            ci_axis_mono = subject_ci(diff_axis_mono)
             p_axis_mono = compute_paired_permutation_p_value(diff_axis_mono)
 
             # Across all 10 seeds: distribution of (Axis - Random)
@@ -474,7 +698,7 @@ def run_benchmark():
             grad_arr = np.array([all_subject_data[s][filter_name]["grad"][mode]["pcc_trial_weighted"] for s in subjects])
             mag_arr = np.array([all_subject_data[s][filter_name]["mag"][mode]["pcc_trial_weighted"] for s in subjects])
             diff = grad_arr - mag_arr
-            ci = subject_bootstrap_ci(diff, n_resamples=10_000, rng_seed=42)
+            ci = subject_ci(diff)
             pval = compute_paired_permutation_p_value(diff)
             tag_effects[filter_name][mode] = {
                 "delta_grad_minus_mag": ci.mean,
@@ -494,13 +718,48 @@ def run_benchmark():
         "per_subject": all_subject_data,
     }
 
-    out_file = Path("results/summary_phase4_nottingham_factorial_and_seeds.json")
-    out_file.write_text(json.dumps(output_payload, indent=2))
+    output_payload["run_manifest"] = str(manifest_out)
+    output_payload["event_sample_offset"] = -1
+    output_payload["event_onset_validation"] = "passed"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(json.dumps(output_payload, indent=2) + "\n")
+    manifest["status"] = "complete"
+    manifest["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
+    manifest["result_sha256"] = sha256_file(out_file)
+    manifest_out.write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"\n=======================================================")
     print(f"Saved complete factorial and seed audit to {out_file}")
     print(f"=======================================================")
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--manifest-out", required=True)
+    parser.add_argument(
+        "--subjects",
+        nargs="+",
+        default=[f"sub-{i}" for i in range(101, 111)],
+    )
+    parser.add_argument(
+        "--seeds",
+        nargs="+",
+        type=int,
+        default=[42, 101, 102, 103, 104, 105, 106, 107, 108, 109],
+    )
+    parser.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
+    args = parser.parse_args()
+    run_benchmark(
+        data_dir=args.data_dir,
+        out_file=args.out,
+        manifest_out=args.manifest_out,
+        subjects_requested=args.subjects,
+        seeds=args.seeds,
+        device_name=args.device,
+    )
+
+
 if __name__ == "__main__":
-    run_benchmark()
+    main()
 

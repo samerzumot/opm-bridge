@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,12 @@ from factorial_results import write as write_factorial, SEEDS
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[1]
 RESULTS = ROOT / "results"
+FACTORIAL_SOURCE = Path(
+    os.environ.get(
+        "OPM_FACTORIAL_SOURCE",
+        RESULTS / "corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json",
+    )
+).resolve()
 OUT = BASE / "supplement_tables.tex"
 
 SINGLE_MODES = [
@@ -98,7 +105,7 @@ A("")
 
 # Full-array factorial.
 report, fx, delta = write_factorial()
-data = json.loads((RESULTS / "summary_phase4_nottingham_factorial_and_seeds.json").read_text())
+data = json.loads(FACTORIAL_SOURCE.read_text())
 subjects = sorted(data["per_subject"])
 labels = {"monolithic": "Monolithic", "random": "Random", "axis_partitioned": "Axis"}
 

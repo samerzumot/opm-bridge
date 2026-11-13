@@ -2,7 +2,9 @@
 
 import numpy as np
 import pytest
+import torch
 
+from opm_bridge.data.schema import CoordinateFrame, SensorMetadata
 from opm_bridge.preprocessing.sensor_mapping import compute_soft_hfc_projector
 
 
@@ -218,3 +220,41 @@ def test_nottingham_old_timing_cache_requires_rebuild(tmp_path):
         'pipeline_version': PIPELINE_VERSION, 'stream_seconds': None}}))
     with pytest.raises(ValueError, match='Legacy or mismatched'):
         module.stream_nottingham_subjects(['sub-101'], out_dir=tmp_path)
+
+
+def test_factorial_runner_requires_corrected_cache_provenance(tmp_path):
+    module = _script('run_nottingham_tag_partition_factorial')
+    cache = tmp_path / 'sub-101_ses-001_task-braille_run-001_256hz.pt'
+    meta = SensorMetadata(
+        ch_names=['OPM001'],
+        pos_3d=np.zeros((1, 3), dtype=np.float32),
+        ori_3d=np.array([[0.0, 0.0, 1.0]], dtype=np.float32),
+        sensor_type=np.ones(1, dtype=np.int64),
+        frame=CoordinateFrame.HEAD,
+        is_triaxial=True,
+        axis_labels=['Z'],
+    )
+    base = {
+        'pipeline_version': '2-svd-hfc-qc',
+        'event_sample_offset': 0,
+        'event_onset_validation': 'failed',
+        'stream_seconds': None,
+    }
+    torch.save({
+        'subject_id': 'sub-101',
+        'preprocessing': base,
+        'x_raw_ft': torch.zeros(84, 1, 512),
+        'labels': torch.tensor([0, 1] * 42),
+        'meta': meta,
+    }, cache)
+    cache.with_suffix('.qc.json').write_text(json.dumps({'provenance': base}))
+    with pytest.raises(ValueError, match='event_sample_offset=-1'):
+        module.validate_corrected_cache(cache)
+
+
+def test_factorial_runner_allows_point_only_single_subject_pilot():
+    module = _script('run_nottingham_tag_partition_factorial')
+    result = module.subject_ci(np.array([0.28346]))
+    assert result.mean == pytest.approx(0.28346)
+    assert result.ci_low == result.mean
+    assert result.ci_high == result.mean

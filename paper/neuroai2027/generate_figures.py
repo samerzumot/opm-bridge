@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 from pathlib import Path
 from typing import Sequence
 
@@ -27,6 +28,12 @@ from factorial_results import write as write_factorial
 
 BASE = Path(__file__).resolve().parent
 RESULTS = BASE.parents[1] / "results"
+FACTORIAL_SOURCE = Path(
+    os.environ.get(
+        "OPM_FACTORIAL_SOURCE",
+        RESULTS / "corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json",
+    )
+).resolve()
 OUT = BASE / "figures"
 OUT.mkdir(exist_ok=True)
 
@@ -190,7 +197,7 @@ single = json.loads((RESULTS / "summary_phase3_ablations.json").read_text())
 single = single["zero_shot_tokenizer_pcc_by_geometry_mode"]
 per_subject = {k: np.asarray(v["per_subject_pcc"], dtype=float) for k, v in single.items()}
 
-tri = json.loads((RESULTS / "summary_phase4_nottingham_factorial_and_seeds.json").read_text())
+tri = json.loads(FACTORIAL_SOURCE.read_text())
 subjects = sorted(tri["per_subject"])
 
 
