@@ -1,12 +1,13 @@
 # arXiv preprint preparation
 
-Role: scientific editor. Prepared November 10, 2026.
+Role: scientific editor. Prepared November 10, 2026; updated November 13, 2026 for the corrected Nottingham run.
 
-This is a standalone, named-author preprint derived from the latest revised NeuroAI manuscript and its current factorial supplement. It includes the complete supplementary material in one PDF. It does not use the older, broader claims in `paper/manuscript.md` or the repository README as its scientific narrative. No submission has been made.
+This is a standalone, named-author preprint derived from the corrected NeuroAI manuscript and its factorial supplement. It includes the complete supplementary material in one PDF. It does not use the older, broader claims in `paper/manuscript.md` or the repository README as its scientific narrative. No submission has been made.
 
 ## Deliverables
 
 - `output/pdf/opm_bridge_arxiv.pdf`: readable preprint with integrated supplement.
+- `main.pdf`: tracked copy of the same compiled preprint for local review.
 - `opm_bridge_arxiv_source.tar.gz`: minimal source upload archive.
 - `main.tex`: top-level source; choose pdfLaTeX when uploading.
 - `main_text.tex`, `supplement_text.tex`: editable scientific text.
@@ -24,8 +25,8 @@ Run `python3 build.py` from this directory. The script checks numerical assets a
 4. Defined raw as without additional Soft-HFC and documented the cache preprocessing implemented by the supplied script. The high nominal band-power frequencies are qualified by the earlier 45 Hz low-pass.
 5. Replaced the unmeasured threefold compute claim with the verified three passes and 48 aggregate queries. Proposed architectural benefits remain hypotheses.
 6. Clarified the interaction and conditional uncertainty; added data/code availability and a factual AI-assistance disclosure.
-7. Expanded the introduction with Boto et al. (2017), Boto et al. (2018), and BIOT (Yang et al., 2023), bringing the cited bibliography to 11 entries. Source support is recorded in `reference_additions.json`.
-8. Preserved all numerical macros, the figure, and every supplementary table value. The workshop files are unchanged.
+7. Expanded the introduction with Boto et al. (2017), Boto et al. (2018), and BIOT (Yang et al., 2023). Source support is recorded in `reference_additions.json`. The arXiv build currently cites 14 entries.
+8. Synced the numerical macros, figure, and supplementary tables with the corrected Nottingham results in the NeuroAI manuscript. The earlier arXiv package remains recoverable from version control.
 
 ## Author-controlled items before public release
 
@@ -48,4 +49,4 @@ These items do not prevent preparing or reviewing this draft. The source archive
 
 ## Verification limits
 
-The existing manuscript verification script passed. It recalculates claims from saved records, including 560 trial-record arrays, paired contrasts, seed sensitivity, figure values and supplementary tables. Independent methods review also recalculated the central factorial contrasts. No model inference, raw-data replay, full novelty search, comprehensive citation-status audit, or checkpoint-to-output provenance certification was performed.
+The corrected Nottingham run replayed the public raw recordings through preprocessing and model evaluation for all ten participants. Its manifest records code, environment, cache, checkpoint, and result hashes. The manuscript verification script recalculates the corrected claims from saved records, including paired contrasts, seed sensitivity, figure values, and supplementary tables. FACE-DEC and SQUID were outside this rerun. No arXiv server compilation, full novelty search, or comprehensive citation-status audit is claimed.

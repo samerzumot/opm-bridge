@@ -78,9 +78,10 @@ def main():
         assert pdftext == clean_text, "Archive PDF differs from local PDF text"
 
     shutil.copy2(BUILD / "main.pdf", OUTPUT / "opm_bridge_arxiv.pdf")
+    shutil.copy2(BUILD / "main.pdf", BASE / "main.pdf")
     manifest = {name: hashlib.sha256((BASE / name).read_bytes()).hexdigest() for name in FILES}
     report = dict(pages=page_count, bibliography_entries=len(printed),
-                  standalone_archive_compile="passed", scientific_values="unchanged",
+                  standalone_archive_compile="passed", scientific_values="matches corrected workshop source",
                   source_sha256=manifest)
     (BUILD / "validation.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"PASS: {page_count} pages, {len(printed)} references, all 8 supplementary tables, "
