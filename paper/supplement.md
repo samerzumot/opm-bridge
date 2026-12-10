@@ -28,7 +28,7 @@ This rank deficiency creates singular covariance matrices in downstream estimato
 ### S1.2 Soft Homogeneous Field Correction (Soft-HFC)
 To maintain numerical stability and preserve full rank, we implement Soft-HFC parameterized by a continuous shrinkage coefficient $\alpha \in [0, 1)$:
 $$\mathbf{P}_{\text{soft}}(\alpha) = \mathbf{I}_C - \alpha \mathbf{Q}_R \mathbf{Q}_R^T$$
-where $\mathbf{Q}_R \in \mathbb{R}^{C \times r}$ spans the orientation subspace, with $r = \mathrm{rank}(\mathbf{Q})$ and $\mathbf{Q}_R^T \mathbf{Q}_R = \mathbf{I}_r$. The current implementation uses a rank-aware SVD. Historical results used thin QR and have not been recomputed after this correction.
+where $\mathbf{Q}_R \in \mathbb{R}^{C \times r}$ spans the orientation subspace, with $r = \mathrm{rank}(\mathbf{Q})$ and $\mathbf{Q}_R^T \mathbf{Q}_R = \mathbf{I}_r$, computed with a rank-aware SVD. On full-rank orientation matrices the earlier thin-QR implementation spans the identical subspace; a representative replay found bitwise-identical projectors, and the complete corrected-pipeline rerun of Section S7 reproduced every FACE-DEC and SQUID reconstruction value to within $2 \times 10^{-6}$ PCC.
 
 **Properties of $\mathbf{P}_{\text{soft}}(\alpha)$:**
 1. **Full Rank Preservation:** The eigenvalues of $\mathbf{P}_{\text{soft}}(\alpha)$ are:
@@ -45,32 +45,40 @@ where $\mathbf{Q}_R \in \mathbb{R}^{C \times r}$ spans the orientation subspace,
 
 ## Section S2: Upstream Foundation Model Pre-Training Corpus Audit
 
-BrainOmni (OpenTSLab, 2025) was trained on 2,653.8 hours of electrophysiological data across 22 datasets (1,997.0 h EEG, 656.8 h MEG). Those totals and the sensor-system attributions below are taken from the upstream release. **The per-dataset hour figures in Table S1 are an estimate apportioned to match the published total; they are not quoted from the upstream paper and should be replaced with sourced values or removed before submission.**
+BrainOmni (OpenTSLab, 2025) was trained on approximately 2,653 hours of electrophysiological data across 22 datasets (1,997 h EEG, 656 h MEG). The upstream paper (arXiv:2505.18185v3) publishes only these aggregate totals; per-dataset hours are not reported, so Table S1 lists composition without durations. Dataset names, channel counts, and system attributions are taken verbatim from the upstream Appendix H dataset descriptions.
 
-**Table S1:** Upstream pre-training dataset composition for BrainOmni.
+**Table S1:** Upstream pre-training dataset composition for BrainOmni (Appendix H of arXiv:2505.18185v3).
 
-| Dataset Name | Modality | Duration (Hours) | Sensor System & Technology | Sensor Type Designation |
+| Dataset Name | Modality | Channels (as stated upstream) | Sensor System (as stated upstream) | Sensor Type Designation |
 | :--- | :--- | :--- | :--- | :--- |
-| **Cam-CAN** | MEG | 176.4 | Elekta Neuromag-306 (102 Mag, 204 Planar Grad) | `MAG=1, GRAD=2` |
-| **OMEGA** | MEG | 148.2 | CTF-275 (Radial Axial Gradiometers) | `GRAD=2` |
-| **THINGS-MEG** | MEG | 112.5 | CTF-275 (Radial Axial Gradiometers) | `GRAD=2` |
-| **MEG-MASC** | MEG | 84.1 | KIT / Yokogawa (Axial Gradiometers) | `GRAD=2` |
-| **MIND** | MEG | 45.0 | Elekta Neuromag-306 (102 Mag, 204 Planar Grad) | `MAG=1, GRAD=2` |
-| **SMN4Lang** | MEG | 36.8 | Elekta Neuromag-306 (102 Mag, 204 Planar Grad) | `MAG=1, GRAD=2` |
-| **MEG-Narrative** | MEG | 28.6 | CTF-275 (Radial Axial Gradiometers) | `GRAD=2` |
-| **Kymata** | MEG | 14.2 | Elekta Neuromag-306 (102 Mag, 204 Planar Grad) | `MAG=1, GRAD=2` |
-| **NeuroMorph** | MEG | 6.8 | KIT / Yokogawa (Axial Gradiometers) | `GRAD=2` |
-| **AversiveMEG** | MEG | 4.2 | CTF-275 (Radial Axial Gradiometers) | `GRAD=2` |
-| *Total MEG* | *MEG* | *656.8* | *100% Cryogenic SQUID (>4:1 Gradiometers)* | *`GRAD` Dominant* |
-| **TUH EEG Corpus** | EEG | 1,240.0 | Standard 10-20 Scalp Electrodes | `EEG=0` |
-| **CHB-MIT** | EEG | 320.0 | Scalp Electrodes | `EEG=0` |
-| **Seed / Seed-IV** | EEG | 185.0 | 62-channel Scalp Electrodes | `EEG=0` |
-| **9 Other EEG Corpora** | EEG | 252.0 | Scalp Electrodes | `EEG=0` |
-| *Total Pre-Training* | *MEG + EEG* | *2,653.8* | *0.0 Hours OPM-MEG Recorded* | *--* |
+| **CC700** (Cam-CAN subset) | MEG | 306 | Elekta-Neuromag | `MAG=1, GRAD=2` |
+| **OMEGA** | MEG | -- | CTF whole-head (VSM MedTech) | `GRAD=2` |
+| **THINGS-MEG** | MEG | 275 | CTF 275 | `GRAD=2` |
+| **MEG-MASC** | MEG | 208 | KIT (axial gradiometer) | `GRAD=2` |
+| **MEG-Narrative** | MEG | 275 | CTF (axial gradiometer) | `GRAD=2` |
+| **AversiveMEG** | MEG | 275 | CTF Omega | `GRAD=2` |
+| **MIND** | MEG | 306 | Elekta-Neuromag | `MAG=1, GRAD=2` |
+| **SMN4Lang** | MEG | 318 | Elekta-Neuromag | `MAG=1, GRAD=2` |
+| **ASWR-MEG** | MEG | 160 | Elekta-Neuromag (as attributed upstream) | `MAG=1, GRAD=2` |
+| **ImageLine** | MEG | 306 | Elekta-Neuromag | `MAG=1, GRAD=2` |
+| **NeuroMorph** | MEG | 208 | KIT / Yokogawa | `GRAD=2` |
+| **Kymata-SOTO** | MEG + EEG | 306 MEG, 64 EEG | Elekta-Neuromag | `MAG=1, GRAD=2, EEG=0` |
+| **Go-Nogo** | EEG | 32 | Neuroscan 5083 | `EEG=0` |
+| **MusicEEG** | EEG | 19 | BrainProducts BrainAmp | `EEG=0` |
+| **HFO** | EEG | 23 | Micromed | `EEG=0` |
+| **SRM** | EEG | 64 | BioSemi ActiveTwo | `EEG=0` |
+| **RestCog** | EEG | 64 | Brain Products GmbH | `EEG=0` |
+| **HBN EO/EC** | EEG | 129 | EGI | `EEG=0` |
+| **Features-EEG** | EEG | 128 | BrainVision ActiChamp | `EEG=0` |
+| **PEARL-Neuro** | EEG | 128 | Brain Products GmbH | `EEG=0` |
+| **HBN-EEG** | EEG | 128 | Magstim-EGI | `EEG=0` |
+| **Awakening** | EEG | 65 | Brain Products GmbH | `EEG=0` |
+| *Total Pre-Training* | *MEG + EEG* | -- | *All MEG cryogenic SQUID; 0 hours OPM-MEG* | *--* |
 
 **Key Pre-Training Insights:**
-1. Gradiometers outnumber magnetometers by greater than 4:1 across all MEG training hours.
+1. Every MEG pre-training recording is gradiometer-dominated at the channel level: the CTF and KIT corpora contain no magnetometers, and Elekta Neuromag arrays carry 204 planar gradiometers to 102 magnetometers (2:1). Hour-weighted sensor-type ratios cannot be computed because per-dataset hours are not published.
 2. Zero hours of on-scalp optically pumped magnetometer (OPM) data were present during upstream training.
+3. The evaluation datasets of this paper (`ds005107`, Zenodo 11126593, `ds000117`) do not appear in the upstream pre-training list.
 
 ---
 
@@ -144,6 +152,38 @@ To eliminate potential confounds from partition sizing or arbitrary permutation 
 2. **Sensor Tag $\times$ Partition Cross:** Remapping all triaxial channels to `GRAD=2` confirmed that the axis advantage does not collapse under gradiometer embeddings. Under `GRAD=2`, the axis-partitioned adapter achieved $PCC = 0.4862$ [0.4657, 0.5066] (Raw) and $0.4723$ [0.4504, 0.4944] (Soft-HFC), consistently outperforming the size-matched random capacity control ($\Delta = +0.0688 \pm 0.0049$ in Raw; $\Delta = +0.0745 \pm 0.0051$ in Soft-HFC, $p = 0.0016$). Furthermore, monolithic triaxial reconstruction failed to improve under `GRAD=2` ($0.3726 \to 0.3728$ in Raw; $0.3456 \to 0.3471$ in Soft-HFC), demonstrating that coincident cross-axis interference completely suppresses the sensor tag benefit until orthogonal axes are isolated.
 3. **Per-Trial vs. Batch-Weighted Aggregation:** Computing individual trial PCC values for all 84 trials per participant confirms that trial-weighted and batch-weighted aggregations match within $\pm 0.0007$, ensuring post-hoc reweighting reproducibility.
 
+### S4.2 Spatial-Cluster Control, Stimulus-Locked Endpoint, and HFC Robustness
+
+Three controls computed on the corrected caches (10 subjects, 84 trials each) address alternative explanations of the axis-partitioning advantage. The spatial-cluster partition groups channels into three spatially contiguous clusters (KMeans on 3D channel positions, deterministically rebalanced to the exact per-subject $(|Z|, |X|, |Y|)$ sizes), sharing location and noise statistics within groups but mixing orientations.
+
+**Table S7:** Reconstruction metrics across partition modes (magnetometer tag; 10,000 subject-level bootstrap resamples; evoked score: correlation between the reconstructed evoked response on one trial half and the independent target evoked response on the other half, averaged over both directions and both stimulation classes).
+
+| Filtering | Mode | PCC [95% CI] | NMSE | Evoked Score | Evoked Ceiling (target split-half) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Raw | Monolithic | 0.3727 [0.3417, 0.4049] | 1.0138 | 0.0633 | 0.2006 |
+| Raw | Random split (seed 42) | 0.4006 [0.3705, 0.4307] | 0.9628 | 0.0686 | 0.2006 |
+| Raw | Spatial cluster | 0.4399 [0.4083, 0.4714] | 0.8992 | 0.0798 | 0.2006 |
+| Raw | Axis-partitioned | **0.5128 [0.4840, 0.5428]** | **0.7912** | **0.0988** | 0.2006 |
+| Soft-HFC | Monolithic | 0.3457 [0.3114, 0.3810] | 1.0355 | 0.0592 | 0.2055 |
+| Soft-HFC | Random split (seed 42) | 0.3770 [0.3442, 0.4096] | 0.9839 | 0.0644 | 0.2055 |
+| Soft-HFC | Spatial cluster | 0.4106 [0.3763, 0.4442] | 0.9296 | 0.0759 | 0.2055 |
+| Soft-HFC | Axis-partitioned | **0.4847 [0.4516, 0.5185]** | **0.8274** | **0.0936** | 0.2055 |
+
+Paired contrasts (magnetometer tag): axis vs. spatial cluster $\Delta_{\text{PCC}} = +0.0728$ [$+0.0649, +0.0813$] raw and $+0.0741$ [$+0.0685, +0.0805$] Soft-HFC (both $p = 0.0016$); spatial cluster vs. random $\Delta_{\text{PCC}} = +0.0393$ raw and $+0.0336$ Soft-HFC (both $p = 0.0016$). On the evoked endpoint: axis vs. random $\Delta = +0.0301$ ($p = 0.0016$) raw and $+0.0292$ ($p = 0.0016$) Soft-HFC; axis vs. spatial $\Delta = +0.0190$ ($p = 0.0065$) raw and $+0.0178$ ($p = 0.0160$) Soft-HFC. Under the gradiometer tag the spatial-cluster control falls below the random control ($\Delta = -0.0232$ raw, $-0.0233$ Soft-HFC) while the axis advantage persists ($+0.0894$ raw, $+0.0980$ Soft-HFC vs. spatial, $p = 0.0016$). Within-group location homogeneity therefore contributes part of the partitioning benefit, but orientation alignment carries the dominant, consistently replicating share. Reconstruction amplitude ratios (reconstruction std over target std) sit near 0.78–0.81 in every condition, so the PCC ordering is not an amplitude artifact.
+
+**Table S8:** Soft-HFC shrinkage sweep and standard hard HFC (magnetometer tag, mean PCC).
+
+| $\alpha$ | Monolithic | Axis-Partitioned | $\Delta$ (Axis - Mono) | $p$ |
+| :--- | :--- | :--- | :--- | :--- |
+| 0.1 | 0.3628 | 0.5026 | +0.1398 | 0.0016 |
+| 0.25 (main grid) | 0.3457 | 0.4847 | +0.1390 | 0.0016 |
+| 0.5 | 0.3107 | 0.4514 | +0.1407 | 0.0016 |
+| 1.0 (hard HFC, rank-reducing) | 0.2385 | 0.3921 | +0.1537 | 0.0016 |
+
+The axis-over-monolithic gain is stable across the shrinkage range and largest under standard full HFC, so the paper's conclusions do not depend on the $\alpha = 0.25$ choice.
+
+**Partition release:** the exact channel assignments of every partition used here (axis groups, the spatial clusters, and all 10 random seeds, regenerable deterministically from the seed and channel count) are saved per subject in the results ledger (`results/reviewer-controls-2026-12-09/`), together with cache SHA-256 hashes.
+
 ---
 
 ## Section S5: Model Architectures & Implementation Details
@@ -152,8 +192,8 @@ To eliminate potential confounds from partition sizing or arbitrary permutation 
 - **Backbone Parameters:** 8.4M parameters (`tiny` configuration), as reported upstream and not independently verified here.
 - **Temporal Encoder (`SEANet`):** 1D multi-scale temporal convolutions mapping $L=512$ raw electrophysiological samples to temporal token slices.
 - **Spatial Tokenizer (`BrainSensorModule`):** Cross-attention module with $N_{\text{neuro}} = 16$ learnable latent queries. Position embeddings $\mathbf{p} \in \mathbb{R}^3$, unit orientation $\mathbf{u} \in \mathbb{R}^3$, and integer sensor type tags $\{0, 1, 2\}$ projected into query space.
-- **Quantization:** Residual vector quantization (RVQ) with codebook size 1,024.
-- **Sequence Model:** Bidirectional Transformer backbone constructed with `causal=False`, trained by masked-token prediction over codebook entries at a hard-coded 0.25 mask ratio. It is not autoregressive and does not attend across trials. Depth, width and parameter count are upstream release values; the checkpoint configuration is not vendored in this repository and these were not independently verified here.
+- **Quantization:** Residual vector quantization (RVQ) with 4 quantizers, each with a 512-entry codebook of dimension 256 (verified from the pinned checkpoint's `model_cfg.json`).
+- **Sequence Model:** Bidirectional Transformer backbone constructed with `causal=False` (tiny: depth 12, hidden dimension 256, 8 heads), trained by masked-token prediction over codebook entries at a 0.5 mask ratio; depth, width, and mask ratio are verified from the pinned checkpoint's `model_cfg.json`. The BrainTokenizer separately applies a hard-coded 0.25 channel-mask ratio inside its own training objective. The sequence model is not autoregressive and does not attend across trials. The 8.4M parameter count is the upstream release value and was not independently verified here.
 
 ### S5.2 CompactMEGNet Specialist Baseline
 - **Parameter Count:** 1,514 trainable parameters.
@@ -193,11 +233,34 @@ To eliminate potential confounds from partition sizing or arbitrary permutation 
 - **OpenNeuro ds000117:** Version 1.0.4, DOI: `10.18112/openneuro.ds000117.v1.0.4` (Wakeman & Henson, Scientific Data 2015).
 
 ### S6.4 Hardware and Software Environment
-- **Operating System:** macOS (Darwin 24.6.0, Apple Silicon arm64).
-- **Python Version:** 3.12.12.
+- **Operating System:** macOS (Apple Silicon arm64).
+- **Python Version:** 3.12.
 - **PyTorch:** 2.15.0 with Metal Performance Shaders (MPS) acceleration.
-- **MNE-Python:** 1.9.0.
-- **Scikit-Learn:** 1.6.1.
-- **NumPy:** 2.2.3.
-- **SciPy:** 1.15.2.
+- **Original benchmark environment:** MNE-Python 1.9.0, scikit-learn 1.6.1, NumPy 2.2.3, SciPy 1.15.2.
+- **Corrected-rerun environment (Sections S4.2 and S7):** MNE-Python 1.13.2, scikit-learn 1.9.1, NumPy 2.5.4, SciPy 1.18.1. Reconstruction values recomputed under this environment reproduce the original ledger (Section S7); deterministic pretrained-arm decoding values also reproduce, while unseeded random-init control draws do not, which motivated the seeded multi-draw control protocol.
 - **Package Management:** Fully reproducible virtual environment managed via `uv` (`uv.lock`).
+
+---
+
+## Section S7: Corrected-Pipeline Rerun of FACE-DEC and SQUID
+
+All FACE-DEC and SQUID reconstruction results were recomputed from freshly streamed source data under the current pipeline (rank-aware SVD Soft-HFC, validated event alignment; the one-based event-index defect was specific to the Nottingham MATLAB-derived sample indices and never applied to FACE-DEC, whose events come from MNE trigger channels aligned to the behavioral log).
+
+**Table S9:** FACE-DEC rerun versus the original ledger (Soft-HFC, historical 64-trial protocol, 21 participants), and the raw-input replication with extended metrics (all 256 trials per participant). Evoked score: correlation between the reconstructed face-evoked response on one trial half and the independent target evoked response on the other half (target split-half ceiling 0.856).
+
+| Filtering | Mode | Ledger PCC | Rerun PCC | NMSE | Amplitude Ratio | Evoked Score |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Soft-HFC | Default (`MAG=1`) | 0.2501 | 0.2501 | 1.1555 | 0.7184 | 0.2201 |
+| Soft-HFC | Remapped (`GRAD=2`) | 0.3819 | 0.3818 | 0.8966 | 0.6127 | 0.3565 |
+| Soft-HFC | Zero orientation | 0.2359 | 0.2359 | 0.9878 | 0.4501 | 0.1657 |
+| Soft-HFC | Inverted orientation | 0.2340 | 0.2340 | 0.9981 | 0.4669 | 0.1677 |
+| Soft-HFC | Scrambled positions | 0.2330 | 0.2330 | 1.1758 | 0.7085 | 0.1884 |
+| Raw | Default (`MAG=1`) | -- | 0.2911 | 1.1563 | 0.7839 | 0.2480 |
+| Raw | Remapped (`GRAD=2`) | -- | 0.4082 | 0.8729 | 0.6304 | 0.3701 |
+| Raw | Zero orientation | -- | 0.2805 | 0.9632 | 0.4923 | 0.1992 |
+| Raw | Inverted orientation | -- | 0.2693 | 0.9750 | 0.4928 | 0.1907 |
+| Raw | Scrambled positions | -- | 0.2331 | 1.1753 | 0.7081 | 0.1886 |
+
+Every recomputed Soft-HFC value matches the ledger to within $2 \times 10^{-6}$ PCC. The tag effect on raw inputs is $\Delta = +0.1171$ [$+0.1134, +0.1207$] (21/21 participants, $p = 10^{-4}$); on the evoked endpoint $\Delta = +0.1363$ [$+0.1188, +0.1535$] under Soft-HFC and $+0.1221$ raw (21/21 each). Band-power ratios (reconstruction over target) show the gradiometer-tag reconstructions carry less low-frequency power than the magnetometer-tag ones (delta band: 0.43 vs. 0.63 Soft-HFC; 0.45 vs. 0.75 raw) while improving every fidelity metric, ruling out low-frequency amplitude chasing as the source of the PCC gain.
+
+The SQUID diagnostic (`ds000117`, sub-01) reproduces exactly under the rerun: full-array 0.4177, magnetometers 0.4105, gradiometers 0.4473, magnetometers tagged as gradiometers 0.7130 ($\Delta = +0.3025$). Randomly initialized decoding controls are drawn across 10 fixed seeds (Section 4.5 of the main text); the original single-draw control used an unseeded initialization and is superseded. Complete ledgers, per-subject values, cache hashes, and partition assignments are in `results/reviewer-controls-2026-12-09/`.

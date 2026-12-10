@@ -193,13 +193,10 @@ def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
     pretrained_bb = load_brainomni_backbone(size="tiny", load_pretrained_backbone=True, load_pretrained_tokenizer=True)
     pretrained_bb.to(device)
 
-    print("Loading Control A (Random Init) BrainOmni tiny...")
-    control_a_bb = load_brainomni_backbone(size="tiny", load_pretrained_backbone=False, load_pretrained_tokenizer=False)
-    control_a_bb.to(device)
-
-    print("Loading Control B (Tokenizer Only) BrainOmni tiny...")
-    control_b_bb = load_brainomni_backbone(size="tiny", load_pretrained_backbone=False, load_pretrained_tokenizer=True)
-    control_b_bb.to(device)
+    # Random-init controls are drawn across explicit seeds. The historical ledger used a
+    # single unseeded draw, so its control-arm values are one sample from this
+    # distribution; every control statistic below is reported per seed and summarized.
+    control_seeds = [11, 21, 31, 41, 51, 61, 71, 81, 91, 101]
 
     results: Dict[str, dict] = {}
 
@@ -275,8 +272,6 @@ def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
 
     print(f"Detection dataset: {len(x_det)} epochs (50% baseline, 50% evoked). Extracting features...")
     feats_pre = extract_representations(pretrained_bb, det_tensor, pos_ori, sensor_type, device)
-    feats_ctrl_a = extract_representations(control_a_bb, det_tensor, pos_ori, sensor_type, device)
-    feats_ctrl_b = extract_representations(control_b_bb, det_tensor, pos_ori, sensor_type, device)
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
@@ -295,41 +290,69 @@ def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
         return float(np.mean(accs)), float(np.mean(aucs))
 
     acc_pre, auc_pre = evaluate_probe(feats_pre, y_det)
-    acc_ctrl_a, auc_ctrl_a = evaluate_probe(feats_ctrl_a, y_det)
-    acc_ctrl_b, auc_ctrl_b = evaluate_probe(feats_ctrl_b, y_det)
-
     print(f"  Pretrained: Acc = {acc_pre*100:.2f}%, AUC = {auc_pre:.4f}")
-    print(f"  Control A (Random Init): Acc = {acc_ctrl_a*100:.2f}%, AUC = {auc_ctrl_a:.4f}")
-    print(f"  Control B (Tokenizer Only): Acc = {acc_ctrl_b*100:.2f}%, AUC = {auc_ctrl_b:.4f}")
 
+    print("\n--- Part 3: Face vs. Scrambled Classification on SQUID (pretrained) ---")
+    feats_pre_stim = extract_representations(pretrained_bb, x, pos_ori, sensor_type, device)
+    face_pre_acc, face_pre_auc = evaluate_probe(feats_pre_stim, is_face)
+    print(f"  Pretrained: Acc = {face_pre_acc*100:.2f}%, AUC = {face_pre_auc:.4f}")
+
+    # Multi-seed random-init controls for Parts 2 and 3.
+    ctrl_runs: Dict[str, Dict[str, list]] = {
+        arm: {"det_acc": [], "det_auc": [], "face_acc": [], "face_auc": []}
+        for arm in ("control_a", "control_b")
+    }
+    for seed in control_seeds:
+        for arm, load_tok in (("control_a", False), ("control_b", True)):
+            torch.manual_seed(seed)
+            np.random.seed(seed)
+            bb = load_brainomni_backbone(
+                size="tiny", load_pretrained_backbone=False, load_pretrained_tokenizer=load_tok
+            ).to(device)
+            f_det = extract_representations(bb, det_tensor, pos_ori, sensor_type, device)
+            f_face = extract_representations(bb, x, pos_ori, sensor_type, device)
+            a_det, u_det = evaluate_probe(f_det, y_det)
+            a_face, u_face = evaluate_probe(f_face, is_face)
+            ctrl_runs[arm]["det_acc"].append(a_det)
+            ctrl_runs[arm]["det_auc"].append(u_det)
+            ctrl_runs[arm]["face_acc"].append(a_face)
+            ctrl_runs[arm]["face_auc"].append(u_face)
+            print(
+                f"  [seed {seed}] {arm}: detection {a_det*100:.2f}% (AUC {u_det:.4f}) | "
+                f"face {a_face*100:.2f}% (AUC {u_face:.4f})"
+            )
+            del bb
+            if device.type == "mps":
+                torch.mps.empty_cache()
+
+    def summarize(vals: list) -> Dict[str, float]:
+        a = np.asarray(vals, dtype=np.float64)
+        return {
+            "mean": float(a.mean()), "std": float(a.std()),
+            "min": float(a.min()), "max": float(a.max()),
+            "per_seed": vals,
+        }
+
+    results["control_seeds"] = control_seeds
     results["visual_detection"] = {
         "pretrained": {"accuracy": acc_pre, "auc": auc_pre},
-        "control_a": {"accuracy": acc_ctrl_a, "auc": auc_ctrl_a},
-        "control_b": {"accuracy": acc_ctrl_b, "auc": auc_ctrl_b},
-        "delta_vs_ctrl_a": acc_pre - acc_ctrl_a,
+        "control_a": {"accuracy": summarize(ctrl_runs["control_a"]["det_acc"]),
+                      "auc": summarize(ctrl_runs["control_a"]["det_auc"])},
+        "control_b": {"accuracy": summarize(ctrl_runs["control_b"]["det_acc"]),
+                      "auc": summarize(ctrl_runs["control_b"]["det_auc"])},
+        "delta_vs_ctrl_a_mean": acc_pre - float(np.mean(ctrl_runs["control_a"]["det_acc"])),
+        "delta_vs_ctrl_a_min": acc_pre - float(np.max(ctrl_runs["control_a"]["det_acc"])),
+        "delta_vs_ctrl_a_max": acc_pre - float(np.min(ctrl_runs["control_a"]["det_acc"])),
     }
-
-    # =========================================================================
-    # Part 3: Face vs. Scrambled Classification
-    # =========================================================================
-    print("\n--- Part 3: Face vs. Scrambled Classification on SQUID ---")
-    feats_pre_stim = extract_representations(pretrained_bb, x, pos_ori, sensor_type, device)
-    feats_ctrl_a_stim = extract_representations(control_a_bb, x, pos_ori, sensor_type, device)
-    feats_ctrl_b_stim = extract_representations(control_b_bb, x, pos_ori, sensor_type, device)
-
-    face_pre_acc, face_pre_auc = evaluate_probe(feats_pre_stim, is_face)
-    face_ctrl_a_acc, face_ctrl_a_auc = evaluate_probe(feats_ctrl_a_stim, is_face)
-    face_ctrl_b_acc, face_ctrl_b_auc = evaluate_probe(feats_ctrl_b_stim, is_face)
-
-    print(f"  Pretrained: Acc = {face_pre_acc*100:.2f}%, AUC = {face_pre_auc:.4f}")
-    print(f"  Control A (Random Init): Acc = {face_ctrl_a_acc*100:.2f}%, AUC = {face_ctrl_a_auc:.4f}")
-    print(f"  Control B (Tokenizer Only): Acc = {face_ctrl_b_acc*100:.2f}%, AUC = {face_ctrl_b_auc:.4f}")
-
     results["face_decoding"] = {
         "pretrained": {"accuracy": face_pre_acc, "auc": face_pre_auc},
-        "control_a": {"accuracy": face_ctrl_a_acc, "auc": face_ctrl_a_auc},
-        "control_b": {"accuracy": face_ctrl_b_acc, "auc": face_ctrl_b_auc},
-        "delta_vs_ctrl_a": face_pre_acc - face_ctrl_a_acc,
+        "control_a": {"accuracy": summarize(ctrl_runs["control_a"]["face_acc"]),
+                      "auc": summarize(ctrl_runs["control_a"]["face_auc"])},
+        "control_b": {"accuracy": summarize(ctrl_runs["control_b"]["face_acc"]),
+                      "auc": summarize(ctrl_runs["control_b"]["face_auc"])},
+        "delta_vs_ctrl_a_mean": face_pre_acc - float(np.mean(ctrl_runs["control_a"]["face_acc"])),
+        "delta_vs_ctrl_a_min": face_pre_acc - float(np.max(ctrl_runs["control_a"]["face_acc"])),
+        "delta_vs_ctrl_a_max": face_pre_acc - float(np.min(ctrl_runs["control_a"]["face_acc"])),
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
