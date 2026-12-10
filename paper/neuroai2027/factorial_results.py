@@ -8,19 +8,21 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 
 BASE = Path(__file__).resolve().parent
-SOURCE = BASE.parents[1] / "results/summary_phase4_nottingham_factorial_and_seeds.json"
+DEFAULT_SOURCE = BASE.parents[1] / "results/corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json"
+SOURCE = Path(os.environ.get("OPM_FACTORIAL_SOURCE", DEFAULT_SOURCE)).resolve()
 FILTERS = ("raw", "softhfc")
 TAGS = ("mag", "grad")
 MODES = ("monolithic", "random", "axis_partitioned")
 SEEDS = ("42", *map(str, range(101, 110)))
 
 
-def stats(values):
+def stats(values, null=0.0):
     v = np.asarray(values, dtype=float)
     rng = np.random.default_rng(0)
     means = v[rng.integers(0, len(v), size=(20000, len(v)))].mean(axis=1)
@@ -28,7 +30,7 @@ def stats(values):
     return dict(mean=float(v.mean()), ci_low=float(np.percentile(means, 2.5)),
                 ci_high=float(np.percentile(means, 97.5)),
                 positive=int((v > 0).sum()), n=len(v),
-                p=float((abs((signs * v).mean(axis=1)) >= abs(v.mean()) - 1e-15).mean()))
+                p=float((abs((signs * (v-null)).mean(axis=1)) >= abs((v-null).mean()) - 1e-15).mean()))
 
 
 def load():
@@ -95,7 +97,7 @@ def write():
     decoding = {}
     for f, t, m in itertools.product(FILTERS, TAGS, MODES):
         records = [(data[sub][f][t]["random_partitions"]["42"] if m == "random" else data[sub][f][t][m]) for sub in report["subjects"]]
-        decoding[f"{f}_{t}_{m}"] = {arm: stats(100*np.asarray([r["braille_5fold_bacc"][arm] for r in records]))
+        decoding[f"{f}_{t}_{m}"] = {arm: stats(100*np.asarray([r["braille_5fold_bacc"][arm] for r in records]), null=50.0)
                                      for arm in ("pretrained_linear_probe", "control_a_linear_probe", "classical_bandpower")}
     report["decoding"] = decoding
     (BASE / "audit/factorial-results.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -128,7 +130,7 @@ def write():
         for suffix, value in (("Mean", f'{v["mean"]:.2f}'), ("CI", f'[{v["ci_low"]:.2f}, {v["ci_high"]:.2f}]')):
             lines.append("\\newcommand{\\FxClassical" + f.title() + suffix + "}{" + value + "}")
     # Directional geometry counts share the same convention as supplement S2.
-    single = json.loads((SOURCE.parent / "summary_phase3_ablations.json").read_text())["zero_shot_tokenizer_pcc_by_geometry_mode"]
+    single = json.loads((BASE.parents[1] / "results/summary_phase3_ablations.json").read_text())["zero_shot_tokenizer_pcc_by_geometry_mode"]
     default = np.asarray(single["default"]["per_subject_pcc"])
     for mode, name in (("zero_orientation", "ZeroOrientation"), ("flip_orientation", "FlipOrientation"), ("scramble_channels", "ScrambleChannels")):
         delta = np.asarray(single[mode]["per_subject_pcc"]) - default

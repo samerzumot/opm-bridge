@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -160,7 +161,10 @@ assert "six log band powers" in TEX and "six log band powers" in SUPP
 
 # The noise-floor claim must not outrun the intervals (recomputed below).
 assert "not at a dataset noise floor" not in TEX, "noise-floor claim overruns the evidence"
-assert "51.03" in TEX, "the chance-excluding classical interval must be quoted"
+for filter_name in ("Raw", "Softhfc"):
+    interval = MACROS[f"FxClassical{filter_name}CI"]
+    assert float(interval.strip("[]").split(",")[0]) > 50, interval
+    assert f"\\FxClassical{filter_name}CI" in TEX_SOURCE
 
 # the decomposition is described, not claimed as causal
 assert "descriptive" in TEX or "algebraic partition" in TEX
@@ -170,7 +174,10 @@ for token in ("tab:s-hashes", "tab:s-environment", "SHA-256", "author-reported",
     assert token not in SUPP + SUPP_TABLES, f"bookkeeping remains in supplement: {token}"
 
 # --- new factorial: independently recompute from the trial arrays -----------
-source = ROOT / "results/summary_phase4_nottingham_factorial_and_seeds.json"
+source = Path(os.environ.get(
+    "OPM_FACTORIAL_SOURCE",
+    ROOT / "results/corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json",
+)).resolve()
 new = json.loads(source.read_text())
 report = json.loads((BASE / "audit/factorial-results.json").read_text())
 assert report["source_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
@@ -245,17 +252,23 @@ for stale in ("one random-partition seed", "Trial-weighted aggregation is a repr
     assert stale not in TEX_SOURCE + SUPP
 assert "configuration-dependent" in TEX and "equivalence" in TEX and "unadjusted" in TEX
 
-# Four common MAG full-array conditions replicate at batch weighting.
+# The older full benchmark matches the historical factorial at batch weighting.
+historical_factorial = json.loads((ROOT / "results/summary_phase4_nottingham_factorial_and_seeds.json").read_text())
 for old, key in (("triaxial_xyz_raw", "raw_mag_monolithic"), ("triaxial_xyz_softhfc", "softhfc_mag_monolithic"), ("axis_split_raw", "raw_mag_axis_partitioned"), ("phase5_axis_split_xyz", "softhfc_mag_axis_partitioned")):
-    assert np.max(abs(pcc[old] - bw[key])) < 5e-8
+    filt, tag, mode = key.split("_", 2)
+    historical_batch = np.asarray([
+        historical_factorial["per_subject"][sub][filt][tag][mode]["pcc_batch_weighted"]
+        for sub in subjects
+    ])
+    assert np.max(abs(pcc[old] - historical_batch)) < 5e-8
 
-# Subsets differ in preprocessing, not sample membership; new subset classical
-# features are full-array features and must never enter a subset decoding table.
+# Subsets retain the same sample membership but recompute normalization and
+# classical features on their retained channels. They are not in submitted tables.
 for mode in ("radial_only_z", "tangential_only_xy"):
     for sub in subjects:
         assert tri["per_subject"][sub][mode]["n_channels"] == new["per_subject"][sub]["raw"]["mag"][mode]["n_channels"]
     for f, tag in itertools.product(("raw", "softhfc"), ("mag", "grad")):
-        assert all(new["per_subject"][sub][f][tag][mode]["braille_5fold_bacc"]["classical_bandpower"] == new["per_subject"][sub][f][tag]["monolithic"]["braille_5fold_bacc"]["classical_bandpower"] for sub in subjects)
+        assert all(np.isfinite(new["per_subject"][sub][f][tag][mode]["braille_5fold_bacc"]["classical_bandpower"]) for sub in subjects)
 
 # Independently verify the new decoding table rows and inferential scope.
 for key, (probe, ctrl, classical) in dc.items():
@@ -343,7 +356,7 @@ assert set(sidecar_dec) == expected_figure_rows and len(SIDECAR["decoding"]) == 
 for key, arrays in dc.items():
     for arm, v in zip(("pretrained_linear_probe", "control_a_linear_probe", "classical_bandpower"), arrays):
         lo, hi = bootstrap_ci(v)
-        expected = dict(mean=float(v.mean()), ci_low=lo, ci_high=hi, positive=int((v>0).sum()), n=10, p=exact_sign_flip_p(v))
+        expected = dict(mean=float(v.mean()), ci_low=lo, ci_high=hi, positive=int((v>0).sum()), n=10, p=exact_sign_flip_p(v-50))
         assert all(abs(report["decoding"][key][arm][k]-value)<1e-12 for k,value in expected.items()), (key,arm)
 probe_means = [v[0].mean() for v in dc.values()]
 assert MACROS["FxProbeMinimum"] == f"{min(probe_means):.2f}"
@@ -353,7 +366,7 @@ for f in ("raw", "softhfc"):
     lo, hi = bootstrap_ci(classical)
     assert MACROS["FxClassical"+f.title()+"Mean"] == f"{classical.mean():.2f}"
     assert MACROS["FxClassical"+f.title()+"CI"] == f"[{lo:.2f}, {hi:.2f}]"
-    assert (lo>50) == (f=="softhfc")
+    assert lo > 50
     for tag in ("mag", "grad"):
         for mode in labels:
             assert np.array_equal(dc[f"{f}_{tag}_{mode}"][2], classical), (f,tag,mode)
@@ -370,7 +383,7 @@ for f in ("raw", "softhfc"):
 # in audit/ and the immutable source records.
 for token in ("withdraw", "evoked-detection", "Original Triaxial", "original MAG", "New full-array", "subset-scope", "Why the subset", "95.39", "99.81", "tab:s-decoding}", "tab:s-tri-cohort", "tab:s-tri-contrasts", "tab:s-tri-per-subject"):
     assert token not in TEX + SUPP + SUPP_TABLES, token
-expected_tables = ["single-per-subject", "single-contrasts", "factorial-cohort", "factorial-contrasts", "factorial-participants", "factorial-seeds", "factorial-decoding", "decoding-contrasts"]
+expected_tables = ["single-per-subject", "single-contrasts", "factorial-cohort", "factorial-contrasts", "factorial-participants", "factorial-seeds", "factorial-decoding", "decoding-contrasts", "facedec-rerun", "spatial-controls", "alpha-sweep"]
 assert re.findall(r"\\label\{tab:s-([^}]+)\}", SUPP_TABLES) == expected_tables
 assert "Tables S3--S6" in TEX_SOURCE and "Table S7" in TEX_SOURCE and "Table S8" in TEX_SOURCE
 
@@ -386,6 +399,16 @@ reviewed = {entry["key"]: entry for entry in citation_review["entries"]}
 for key in new_keys:
     assert reviewed[key]["status"] == "supported"
     assert reviewed[key]["source_locators"] and reviewed[key]["sources"]
+# The 2026-11-11 Soft-HFC practice citations were verified at documentation and metadata
+# level, not against full text, and are cited only for the existence of a reference
+# implementation and of the harmonic generalization. Pin that so the weaker basis is not
+# later reported as full-text support.
+practice_keys = {"mneopmtutorial", "seymour2022interference", "tierney2022harmonic"}
+assert practice_keys <= set(bib_keys)
+for key in practice_keys:
+    assert reviewed[key]["status"] in {"metadata_and_documentation_verified",
+                                       "metadata_verified_not_full_text"}
+    assert reviewed[key]["source_locators"] and reviewed[key]["sources"] and reviewed[key]["limits"]
 for name, document in (("short_paper", TEX_SOURCE), ("supplement", SUPP)):
     citations = {key.strip() for group in re.findall(r"\\cite[pt]?\*?(?:\[[^\]]*\])*\{([^}]+)\}", document) for key in group.split(",")}
     assert citations <= set(bib_keys), (name, citations-set(bib_keys))
@@ -406,7 +429,7 @@ assert "we approximate distant magnetic interference" in SUPP
 assert "full column rank" in SUPP and "In the evaluated configuration" in SUPP
 for unsupported in ("trained almost entirely", "more than four to one", r"20--40\,mm", r"roughly 5\,mm", "at one coordinate"):
     assert unsupported not in TEX_SOURCE, unsupported
-print(f"PASS: {len(bib_keys)} unique references; both compiled bibliographies match their citations, and new citations have full-text support records and scoped attribution.")
+print(f"PASS: {len(bib_keys)} unique references; both compiled bibliographies match their citations, and every added citation has an audit record at the level its entry states.")
 
 # Page budget and visible PDF text, in addition to TeX source checks.
 paper_pages = subprocess.check_output(["pdftotext", str(BASE / "build/short_paper.pdf"), "-"], text=True).split("\f")

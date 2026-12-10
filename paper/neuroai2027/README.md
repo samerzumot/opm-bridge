@@ -58,6 +58,8 @@ Revision 3 moved the decoding result from a table into figure panel F, added the
 Reruns were requested from the original author on 5 November 2026, prioritised as: the random three-way partition under Soft-HFC, which is the one missing factorial cell that removes the additivity assumption in item 2; and a fix to the random-partition decoding branch so that run returns usable decoding as well as reconstruction. Provenance for the existing runs was requested in the same message, which is item 4. The submission does not depend on either reply: the current draft stands without them.
 
 ## Status after revision 5
+The 2026-11-13 corrected Nottingham rerun is complete. The paper generators and verifier now default to `results/corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json`; the earlier `results/summary_phase4_nottingham_factorial_and_seeds.json` remains a historical timing artifact. `results/corrected-2026-11-12/run-manifest.json` records the corrected event convention, checkpoint, cache, source and code hashes. The council chair report contains the revised verdict. Use `OPM_FACTORIAL_SOURCE` only to inspect another explicit source.
+
 The triaxial decomposition now rests on a complete 2x3 grid from the author's rerun rather than on an additivity assumption. The source manuscript has been corrected in nine places, each verified against the repository first. The supplement is rebuilt from the saved records and is anonymous; the author-supplied version contained fabricated table rows and has been corrected in place.
 
 Build both documents from this directory:

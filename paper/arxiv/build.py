@@ -49,14 +49,16 @@ def main():
     pdftext = subprocess.check_output(["pdftotext", str(BUILD / "main.pdf"), "-"], text=True)
     assert "??" not in pdftext and chr(0x2014) not in pdftext
     page_count = len([p for p in pdftext.split("\f") if p.strip()])
-    assert all(f"Table S{i}:" in pdftext for i in range(1, 9)), "Missing supplement table"
+    assert all(f"Table S{i}:" in pdftext for i in range(1, 12)), "Missing supplement table"
 
     # Check that formatting and manuscript corrections preserved the verified results.
     workshop = BASE.parent / "neuroai2027"
     assert (BASE / "factorial_values.tex").read_bytes() == (workshop / "factorial_values.tex").read_bytes()
     assert (BASE / "figures/transfer_overview.pdf").read_bytes() == (workshop / "figures/transfer_overview.pdf").read_bytes()
     expected_tables = (workshop / "supplement_tables.tex").read_text().replace("{table*}", "{table}")
-    assert (BASE / "supplement_tables.tex").read_text() == expected_tables
+    # The arXiv supplement may append new tables after the workshop-verified ones,
+    # but the shared tables must stay bitwise identical.
+    assert (BASE / "supplement_tables.tex").read_text().startswith(expected_tables.rstrip() + "\n")
 
     archive = BASE / "opm_bridge_arxiv_source.tar.gz"
     with tarfile.open(archive, "w:gz") as tar:
@@ -68,7 +70,8 @@ def main():
         clean = Path(folder)
         with tarfile.open(archive) as tar:
             tar.extractall(clean, filter="data")
-        for i in (1, 2):
+        # Three passes: with the current bibliography two leave labels unsettled.
+        for i in (1, 2, 3):
             run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
                 clean, BUILD / f"archive-pass{i}.txt")
         clean_log = (clean / "main.log").read_text()
@@ -77,12 +80,13 @@ def main():
         assert pdftext == clean_text, "Archive PDF differs from local PDF text"
 
     shutil.copy2(BUILD / "main.pdf", OUTPUT / "opm_bridge_arxiv.pdf")
+    shutil.copy2(BUILD / "main.pdf", BASE / "main.pdf")
     manifest = {name: hashlib.sha256((BASE / name).read_bytes()).hexdigest() for name in FILES}
     report = dict(pages=page_count, bibliography_entries=len(printed),
-                  standalone_archive_compile="passed", scientific_values="unchanged",
+                  standalone_archive_compile="passed", scientific_values="matches corrected workshop source",
                   source_sha256=manifest)
     (BUILD / "validation.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"PASS: {page_count} pages, {len(printed)} references, all 8 supplementary tables, "
+    print(f"PASS: {page_count} pages, {len(printed)} references, all 11 supplementary tables, "
           "no unresolved references or overfull boxes; extracted archive compiles independently.")
 
 

@@ -155,3 +155,26 @@ Four requested experiments are not addressed because each needs model inference:
 - Generated decoding range endpoints and classical means/intervals directly from participant records. Replaced older-grid prose with the current estimates and stated that classical features give one measurement per filtering regime.
 - Removed batch-weighting and subset-normalization bookkeeping from submitted prose while retaining the complete trial-weighting and source-integrity checks internally. Preserved the narrow title, references, geometry consistency correction, matched-query limitation, artifact-sensitive endpoint caveat and raw-data replay limitation.
 - Updated table numbering and verification to cover the current eight supplement tables, all six figure decoding rows and all twelve decoding cells. Added guards against reintroducing superseded grids or withdrawn-task narration.
+
+
+## Revision 14: interaction wording aligned with the preprint
+
+- Replaced the two places where the workshop paper read the Soft-HFC interaction as overlapping effects. The abstract now states that the grouping advantage is smaller under the GRAD tag, and the conclusion that the grouping advantage depends on the sensor tag in this factorial. Both sentences now match the submitted arXiv version, which had already been narrowed. The results paragraph, identical in both documents, is unchanged.
+- No estimate, table, figure or reference changed. The claim moved from a statement about shared mechanism, which this 2x3 grid cannot test, to a statement about magnitude under a condition, which the paired interval supports.
+- `figures/transfer_overview.pdf` was regenerated during the rebuild under a newer matplotlib than the committed build and then restored, so the figure stays byte-identical to the one inside the submitted arXiv archive. Plotted values were unchanged either way; the sidecar JSON did not move. Both PDFs were recompiled against the restored figure and re-verified.
+
+
+## Revision 15: results-paragraph interaction sentence
+
+- Replaced the last reading of the Soft-HFC interaction as overlapping effects. The triaxial results paragraph now states that grouping survives under both tags, that its advantage is smaller under GRAD, and that the two effects are therefore not additive on this scale. Non-additivity is what a nonzero paired interaction measures; overlap of mechanism is not, and this grid cannot test it.
+- The same replacement was made in the arXiv preprint, so the two documents remain identical in this paragraph. The preprint requires a replacement upload to carry the change.
+- No estimate, table, figure or reference changed. The figure stays byte-identical across both documents.
+
+
+## Revision 16: subset normalization scope, and the Soft-HFC practice citations
+
+- Resolved the radial/tangential disagreement between `summary_phase4_nottingham_full.json` and `summary_phase4_nottingham_factorial_and_seeds.json`. The cause is the scope of the normalizations, not the channel subset: membership is identical, and `sensortype_wise_normalize` subtracts a common-average reference and divides by one scalar standard deviation over whatever channels it is given, so normalizing the full array and slicing afterwards leaves a reference term built from the discarded axes inside the retained signal. Measured on sub-101, the two radial-only inputs correlate .9650 and the two tangential-only inputs .9903, which is the order of the two discrepancies. Positions carry the same scope, a maximum difference of .0091 in normalized units for radial.
+- Added `renormalize_channel_subset` to `src/opm_bridge/preprocessing/sensor_mapping.py`, which refers a subset's positions to its own retained channels and reproduces `mapping_mode="radial_only"` to float32 precision. Both subset arms of `scripts/run_nottingham_tag_partition_factorial.py` now recompute the waveform normalization, the positions and the classical features on the retained channels, which is what an array built from those channels alone would supply.
+- Both stored subset rows are therefore superseded and are not quoted anywhere. Regenerating them needs the ten cached participant tensors, which are not in this checkout. The four full-array conditions, which carry every published number, are unaffected and still replicate at batch weighting. `verify.py`'s assertion that each subset arm's classical features equal the monolithic ones documents the defect in the stored artifact and will need updating when a corrected run lands.
+- Cited the MNE-Python OPM preprocessing tutorial, Seymour et al. (NeuroImage 247, 118834, 2022) and Tierney et al. (NeuroImage 258, 119338, 2022) for conventional practice and the harmonic generalization, in the main text beside Soft-HFC and in the supplement's Setup. Tierney et al. (2021) was already cited. All three were verified at metadata and documentation level only, not against full text; `reference-audit.json` records the basis and limits of each, and `verify.py` now pins those statuses so the weaker basis cannot later be reported as full-text support.
+- The arXiv clean-room check needed a third LaTeX pass once the bibliography grew to fourteen entries.
