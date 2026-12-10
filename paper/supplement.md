@@ -173,14 +173,14 @@ Paired contrasts (magnetometer tag): axis vs. spatial cluster $\Delta_{\text{PCC
 
 **Table S8:** Soft-HFC shrinkage sweep and standard hard HFC (magnetometer tag, mean PCC).
 
-| $\alpha$ | Monolithic | Axis-Partitioned | $\Delta$ (Axis - Mono) | $p$ |
+| $\alpha$ | Monolithic | Axis-Partitioned | $\Delta$ (Axis - Mono) | Positive |
 | :--- | :--- | :--- | :--- | :--- |
-| 0.1 | 0.3628 | 0.5026 | +0.1398 | 0.0016 |
-| 0.25 (main grid) | 0.3457 | 0.4847 | +0.1390 | 0.0016 |
-| 0.5 | 0.3107 | 0.4514 | +0.1407 | 0.0016 |
-| 1.0 (hard HFC, rank-reducing) | 0.2385 | 0.3921 | +0.1537 | 0.0016 |
+| 0.1 | 0.3628 | 0.5026 | +0.1398 | 10/10 |
+| 0.25 (main grid) | 0.3457 | 0.4847 | +0.1390 | 10/10 |
+| 0.5 | 0.3107 | 0.4514 | +0.1407 | 10/10 |
+| 1.0 (hard HFC, rank-reducing) | 0.2385 | 0.3921 | +0.1537 | 10/10 |
 
-The axis-over-monolithic gain is stable across the shrinkage range and largest under standard full HFC, so the paper's conclusions do not depend on the $\alpha = 0.25$ choice.
+All four contrasts are positive in every participant, so each exact two-sided sign-flip $p$ equals the $n = 10$ floor of $0.0020$ (the ledger's Monte Carlo estimates for the swept values sit at the same floor). The axis-over-monolithic gain is stable across the shrinkage range and largest under standard full HFC, so the paper's conclusions do not depend on the $\alpha = 0.25$ choice.
 
 **Partition release:** the exact channel assignments of every partition used here (axis groups, the spatial clusters, and all 10 random seeds, regenerable deterministically from the seed and channel count) are saved per subject in the results ledger (`results/reviewer-controls-2026-12-09/`), together with cache SHA-256 hashes.
 

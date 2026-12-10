@@ -69,7 +69,7 @@ All FACE-DEC and SQUID results were recomputed from freshly streamed public data
 
 Table~\ref{tab:s-facedec-rerun} also reports the raw-input replication and three extended metrics. The evoked score is the correlation between the reconstructed evoked response averaged over one half of the trials and the target evoked response averaged over the other half, symmetrized over the two directions; its ceiling is the split-half correlation of the target itself. Normalized MSE is per-trial mean squared error divided by target power. Band-power ratios divide reconstruction band power by target band power. Under both filtering regimes the gradiometer tag improves PCC, NMSE and the evoked score while producing lower-amplitude reconstructions with less low-frequency power, so the gain is not explained by amplitude or smoothness artifacts of the correlation metric.
 
-For the triaxial cohort, the spatial-cluster control groups each participant's channels into three spatially contiguous clusters (KMeans on three-dimensional channel positions, deterministically rebalanced to the participant's exact axis-group sizes), sharing location and local noise statistics within groups while mixing orientations. Table~\ref{tab:s-spatial-controls} gives cohort means and Table~\ref{tab:s-alpha-sweep} the Soft-HFC shrinkage sweep. The $p$-values in these tables are Monte Carlo sign-flip estimates with 10{,}000 resamples; with $n=10$ participants the attainable floor is approximately $0.002$, and $p=0.0016$ sits at that floor, indicating perfect sign consistency rather than a precisely estimated tail. Amplitude ratios sit near $0.78$--$0.81$ in every partition mode, so the PCC ordering is not an amplitude artifact.
+For the triaxial cohort, the spatial-cluster control groups each participant's channels into three spatially contiguous clusters (KMeans on three-dimensional channel positions, deterministically rebalanced to the participant's exact axis-group sizes), sharing location and local noise statistics within groups while mixing orientations. Table~\ref{tab:s-spatial-controls} gives cohort means and Table~\ref{tab:s-alpha-sweep} the Soft-HFC shrinkage sweep. The $p$-values in these tables are exact two-sided sign-flip values enumerating all $2^{10}$ assignments; the attainable floor is $2/2^{10} \approx 0.0020$, and values at the floor indicate perfect sign consistency rather than a precisely estimated tail. The released ledgers additionally record Monte Carlo estimates (10{,}000 resamples) of the same tests. Amplitude ratios sit near $0.78$--$0.81$ in every partition mode, so the PCC ordering is not an amplitude artifact.
 
 \section{Model Architecture}
 
@@ -77,7 +77,9 @@ The pretrained BrainOmni tiny configuration is evaluated with frozen weights.
 The tokenizer conditions on sensor position, unit orientation, and a discrete
 sensor type, and uses residual vector quantization \citep{xiao2025brainomni}. In the evaluated configuration, the sequence backbone is
 bidirectional (\texttt{causal=False}) and uses masked-token prediction over
-codebook entries with a mask ratio of $0.25$. Attention operates within trials,
+codebook entries with a mask ratio of $0.5$, read from the released checkpoint
+configuration; the tokenizer separately applies a hard-coded $0.25$ channel-mask
+ratio during its own training. Attention operates within trials,
 not across trials. The number of learned spatial queries is loaded from the
 checkpoint.
 

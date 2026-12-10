@@ -48,7 +48,7 @@ The cited method uses full projection. Here we evaluate a soft shrinkage variant
 \[
 \mathbf{P}_{\mathrm{soft}}(\alpha) = \mathbf{I}_{C} - \alpha\,\mathbf{Q}_{R}\mathbf{Q}_{R}^{\top},
 \]
-where $\mathbf{Q}_{R}$ is an orthonormal basis of $\mathrm{col}(\mathbf{Q})$, of dimension $r=\mathrm{rank}(\mathbf{Q})\leq 3$. Its eigenvalues are $1-\alpha$ on those $r$ directions and $1$ on the remaining $C-r$, so for any $\alpha < 1$ the operator has full rank $C$. The current implementation uses a rank-aware SVD to avoid extra QR directions for rank-deficient arrays. The corrected Nottingham factorial was recomputed with this implementation. The FACE-DEC Soft-HFC results retain the earlier thin-QR implementation and have not been recomputed; the SQUID diagnostic was also not rerun.
+where $\mathbf{Q}_{R}$ is an orthonormal basis of $\mathrm{col}(\mathbf{Q})$, of dimension $r=\mathrm{rank}(\mathbf{Q})\leq 3$. Its eigenvalues are $1-\alpha$ on those $r$ directions and $1$ on the remaining $C-r$, so for any $\alpha < 1$ the operator has full rank $C$. The implementation uses a rank-aware SVD to avoid extra QR directions for rank-deficient arrays. On full-rank orientation matrices the earlier thin-QR implementation spans the identical subspace, with bitwise-identical projectors in a representative replay. All results were recomputed with this implementation: the corrected Nottingham factorial, every FACE-DEC condition and the SQUID diagnostic, reproducing the original reconstruction values to within $2\times10^{-6}$ PCC (Section~\ref{sec:reviewer-controls}).
 
 The coefficient $\alpha = 0.25$ is an analysis choice here, not a value established by \citet{tierney2021hfc}. At this value, components lying in the uniform-field subspace
 are scaled by $0.75$ in amplitude, a power reduction of $1 - 0.75^{2} = 43.75\%$.
@@ -76,7 +76,7 @@ geometry rows should therefore be read as sensitivity to supplied metadata, not 
 evidence about forward-field accuracy.
 
 \section{Tag by Partition Factorial}
-The experiment crosses MAG/GRAD tags, raw/Soft-HFC inputs and monolithic/random/axis partitions. Random group sizes match each participant's $Z$, $X$ and $Y$ counts exactly in the generating script, with seeds 42 and 101--109. Saved group assignments are unavailable for an independent metadata-level check. We average seeds within participant before paired inference, retaining ten independent participants. Tables~\ref{tab:s-factorial-cohort}--\ref{tab:s-factorial-seeds} report the full-array reconstruction results.
+The experiment crosses MAG/GRAD tags, raw/Soft-HFC inputs and monolithic/random/axis partitions. Random group sizes match each participant's $Z$, $X$ and $Y$ counts exactly in the generating script, with seeds 42 and 101--109. The exact channel assignments of every partition, the axis groups, the spatial-cluster control and all ten random seeds, are saved per participant in the released results ledger. We average seeds within participant before paired inference, retaining ten independent participants. Tables~\ref{tab:s-factorial-cohort}--\ref{tab:s-factorial-seeds} report the full-array reconstruction results.
 
 PCC is averaged over channels and temporal windows within each trial, then over trials within participant. Each participant contributes equally to cohort estimates.
 
@@ -90,13 +90,23 @@ Table~\ref{tab:s-factorial-decoding} gives all twelve full-array configurations 
 
 The classical features are six log band powers spanning 1--96\,Hz plus four temporal window means per channel. They depend on filtering but not on sensor tag or tokenizer partition. The six classical rows within each filtering regime therefore share one underlying measurement. Both raw and Soft-HFC participant-bootstrap intervals exclude chance, the raw one narrowly. Exact two-sided participant sign-flip tests against 50\% give $p=0.0625$ (7 of 10 participants above chance) and $p=0.0410$ (8 of 10), respectively, so only the Soft-HFC result passes at 0.05. These correlated exploratory comparisons are unadjusted for multiplicity, and neither would survive correction. The classical cohort mean exceeds the pretrained probe in every configuration, but this ordering alone does not establish a significant paired advantage or rule out a task-level noise floor.
 
+\section{Additional Controls and Corrected-Pipeline Rerun}\label{sec:reviewer-controls}
+
+All FACE-DEC and SQUID results were recomputed from freshly streamed public data under the corrected pipeline. The one-based event-index defect was specific to the Nottingham MATLAB-derived sample column and never applied to FACE-DEC, whose events come from MNE trigger channels aligned to the behavioral log; the rerun confirms this, reproducing every Soft-HFC condition to within $2\times10^{-6}$ PCC (Table~\ref{tab:s-facedec-rerun}). The SQUID diagnostic reproduces exactly: full array $0.4177$, magnetometers $0.4105$, gradiometers $0.4473$, magnetometers tagged as gradiometers $0.7130$.
+
+Table~\ref{tab:s-facedec-rerun} also reports the raw-input replication and three extended metrics. The evoked score is the correlation between the reconstructed evoked response averaged over one half of the trials and the target evoked response averaged over the other half, symmetrized over the two directions and stimulation classes; its ceiling is the split-half correlation of the target itself. Normalized MSE is per-trial mean squared error divided by target power. Band-power ratios divide reconstruction band power by target band power. Under both filtering regimes the gradiometer tag improves PCC, NMSE and the evoked score while producing lower-amplitude reconstructions with less low-frequency power, so the gain is not explained by amplitude or smoothness artifacts of the correlation metric.
+
+For the triaxial cohort, the spatial-cluster control groups each participant's channels into three spatially contiguous clusters (KMeans on three-dimensional channel positions, deterministically rebalanced to the participant's exact axis-group sizes), sharing location and local noise statistics within groups while mixing orientations. Table~\ref{tab:s-spatial-controls} gives cohort means and Table~\ref{tab:s-alpha-sweep} the Soft-HFC shrinkage sweep. The $p$-values in these tables are exact two-sided sign-flip values enumerating all $2^{10}$ assignments; the attainable floor is $2/2^{10} \approx 0.0020$, and values at the floor indicate perfect sign consistency rather than a precisely estimated tail. Amplitude ratios sit near $0.78$--$0.81$ in every partition mode, so the PCC ordering is not an amplitude artifact.
+
 \section{Model Architecture}
 
 The pretrained BrainOmni tiny configuration is evaluated with frozen weights.
 The tokenizer conditions on sensor position, unit orientation, and a discrete
 sensor type, and uses residual vector quantization \citep{xiao2025brainomni}. In the evaluated configuration, the sequence backbone is
 bidirectional (\texttt{causal=False}) and uses masked-token prediction over
-codebook entries with a mask ratio of $0.25$. Attention operates within trials,
+codebook entries with a mask ratio of $0.5$, read from the released checkpoint
+configuration; the tokenizer separately applies a hard-coded $0.25$ channel-mask
+ratio during its own training. Attention operates within trials,
 not across trials. The number of learned spatial queries is loaded from the
 checkpoint.
 

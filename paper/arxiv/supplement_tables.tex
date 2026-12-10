@@ -179,27 +179,25 @@ Soft-HFC & GRAD & Axis minus random & $+2.7778$ & $[-0.8472, +6.4861]$ & 7/10 & 
 \label{tab:s-decoding-contrasts}\end{table}
 
 \begin{table}[htbp]\centering\small
-\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrrrr}
 \toprule
 Filter & Mode & Ledger PCC & Rerun PCC & NMSE & Amp.\ ratio & Evoked \\
 \midrule
 Soft-HFC & Default (\texttt{MAG=1}) & 0.2501 & 0.2501 & 1.1555 & 0.7184 & 0.2201 \\
-Soft-HFC & Gradiometer tag & 0.3819 & 0.3818 & 0.8966 & 0.6127 & 0.3565 \\
+Soft-HFC & Gradiometer tag (\texttt{GRAD=2}) & 0.3819 & 0.3818 & 0.8966 & 0.6127 & 0.3565 \\
 Soft-HFC & Zero orientation & 0.2359 & 0.2359 & 0.9878 & 0.4501 & 0.1657 \\
 Soft-HFC & Reversed orientation & 0.2340 & 0.2340 & 0.9981 & 0.4669 & 0.1677 \\
 Soft-HFC & Scrambled geometry & 0.2330 & 0.2330 & 1.1758 & 0.7085 & 0.1884 \\
 Raw & Default (\texttt{MAG=1}) & -- & 0.2911 & 1.1563 & 0.7839 & 0.2480 \\
-Raw & Gradiometer tag & -- & 0.4082 & 0.8729 & 0.6304 & 0.3701 \\
+Raw & Gradiometer tag (\texttt{GRAD=2}) & -- & 0.4082 & 0.8729 & 0.6304 & 0.3701 \\
 Raw & Zero orientation & -- & 0.2805 & 0.9632 & 0.4923 & 0.1992 \\
 Raw & Reversed orientation & -- & 0.2693 & 0.9750 & 0.4928 & 0.1907 \\
 Raw & Scrambled geometry & -- & 0.2331 & 1.1753 & 0.7081 & 0.1886 \\
 \bottomrule\end{tabular}
-\caption{Corrected-pipeline FACE-DEC rerun, 21 participants. Ledger and rerun PCC use the original evaluation protocol; every recomputed Soft-HFC value matches the ledger to within $2\times10^{-6}$. NMSE, amplitude ratio and the evoked score are computed over all 256 trials per participant; the evoked split-half ceiling of the target is $0.856$ in both filtering regimes. The raw rows had no historical ledger entry. Tag-effect paired contrasts: PCC $+0.1318$ $[+0.1276, +0.1362]$ Soft-HFC and $+0.1171$ $[+0.1134, +0.1207]$ raw; evoked $+0.1363$ and $+0.1221$; all 21 of 21 participants, $p=10^{-4}$ (Monte Carlo floor at 10{,}000 resamples).}
+\caption{Corrected-pipeline FACE-DEC rerun, 21 participants. Ledger and rerun PCC use the original evaluation protocol; every recomputed Soft-HFC value matches the ledger to within $2\times10^{-6}$. NMSE, amplitude ratio and the evoked score are computed over all 256 trials per participant; the evoked split-half ceiling of the target is $0.856$ in both filtering regimes. The raw rows had no historical ledger entry. Tag-effect paired contrasts (gradiometer tag minus default): PCC $+0.1318$ $[+0.1275, +0.1359]$ under Soft-HFC and $+0.1171$ $[+0.1134, +0.1206]$ raw; evoked $+0.1363$ and $+0.1221$; each positive in all 21 participants, exact two-sided sign-flip $p<10^{-5}$.}
 \label{tab:s-facedec-rerun}\end{table}
 
 \begin{table}[htbp]\centering\small
-\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrr}
 \toprule
 Filter & Partition & PCC [95\% CI] & NMSE & Evoked \\
@@ -213,19 +211,19 @@ Soft-HFC & Random (seed 42) & 0.3770 [0.3442, 0.4096] & 0.9839 & 0.0644 \\
 Soft-HFC & Spatial cluster & 0.4106 [0.3763, 0.4442] & 0.9296 & 0.0759 \\
 Soft-HFC & Axis & 0.4847 [0.4516, 0.5185] & 0.8274 & 0.0936 \\
 \bottomrule\end{tabular}
-\caption{Spatial-cluster control on the triaxial cohort, magnetometer tag, ten participants, 10{,}000 subject-level bootstrap resamples. The evoked split-half ceiling of the target is $0.2006$ raw and $0.2055$ under Soft-HFC. Paired contrasts: axis minus spatial $+0.0728$ $[+0.0649, +0.0813]$ raw and $+0.0741$ $[+0.0685, +0.0805]$ Soft-HFC; spatial minus random $+0.0393$ raw and $+0.0336$ Soft-HFC; all $p=0.0016$ (Monte Carlo floor). Under the gradiometer tag the spatial control falls below random ($-0.0232$ raw, $-0.0233$ Soft-HFC) while axis exceeds spatial by $+0.0894$ raw and $+0.0980$ Soft-HFC.}
+\caption{Spatial-cluster control on the triaxial cohort, magnetometer tag, ten participants, with participant bootstrap intervals. The evoked split-half ceiling of the target is $0.2006$ raw and $0.2055$ under Soft-HFC. Paired contrasts: axis minus spatial $+0.0728$ $[+0.0647, +0.0812]$ raw and $+0.0741$ $[+0.0685, +0.0805]$ Soft-HFC; spatial minus random $+0.0393$ raw and $+0.0336$ Soft-HFC; each positive in all ten participants, as is the evoked axis-minus-random contrast ($+0.0301$ raw), so each exact two-sided sign-flip $p$ equals the $n{=}10$ floor of $0.0020$. Under the gradiometer tag the spatial control falls below random ($-0.0232$ raw, $-0.0233$ Soft-HFC) while axis exceeds spatial by $+0.0894$ raw and $+0.0980$ Soft-HFC.}
 \label{tab:s-spatial-controls}\end{table}
 
 \begin{table}[htbp]\centering\small
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-$\alpha$ & Monolithic & Axis & $\Delta$ (Axis $-$ Mono) & $p$ \\
+$\alpha$ & Monolithic & Axis & $\Delta$ (Axis $-$ Mono) & Positive & Exact $p$ \\
 \midrule
-0.1 & 0.3628 & 0.5026 & $+0.1398$ & 0.0016 \\
-0.25 (main grid) & 0.3457 & 0.4847 & $+0.1390$ & 0.0016 \\
-0.5 & 0.3107 & 0.4514 & $+0.1407$ & 0.0016 \\
-1.0 (full HFC) & 0.2385 & 0.3921 & $+0.1537$ & 0.0016 \\
+0.1 & 0.3628 & 0.5026 & $+0.1398$ & 10/10 & 1.95e-03 \\
+0.25 (main grid) & 0.3457 & 0.4847 & $+0.1390$ & 10/10 & 1.95e-03 \\
+0.5 & 0.3107 & 0.4514 & $+0.1407$ & 10/10 & 1.95e-03 \\
+1.0 (full HFC) & 0.2385 & 0.3921 & $+0.1537$ & 10/10 & 1.95e-03 \\
 \bottomrule\end{tabular}
-\caption{Soft-HFC shrinkage sweep, magnetometer tag, mean PCC over ten participants. $\alpha=1.0$ is standard full homogeneous field correction, which is rank-reducing. The axis-over-monolithic gain is stable across the shrinkage range and largest under full HFC.}
+\caption{Soft-HFC shrinkage sweep, magnetometer tag, mean PCC over ten participants. $\alpha=1.0$ is standard full homogeneous field correction, which is rank-reducing; $\alpha=0.25$ is the value used in the main grid. The axis-over-monolithic gain is stable across the shrinkage range and largest under full HFC. The exact $p$ of $2.0\times10^{-3}$ is the $n=10$ floor.}
 \label{tab:s-alpha-sweep}\end{table}
 

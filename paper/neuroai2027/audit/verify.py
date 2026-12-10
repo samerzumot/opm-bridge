@@ -383,7 +383,7 @@ for f in ("raw", "softhfc"):
 # in audit/ and the immutable source records.
 for token in ("withdraw", "evoked-detection", "Original Triaxial", "original MAG", "New full-array", "subset-scope", "Why the subset", "95.39", "99.81", "tab:s-decoding}", "tab:s-tri-cohort", "tab:s-tri-contrasts", "tab:s-tri-per-subject"):
     assert token not in TEX + SUPP + SUPP_TABLES, token
-expected_tables = ["single-per-subject", "single-contrasts", "factorial-cohort", "factorial-contrasts", "factorial-participants", "factorial-seeds", "factorial-decoding", "decoding-contrasts"]
+expected_tables = ["single-per-subject", "single-contrasts", "factorial-cohort", "factorial-contrasts", "factorial-participants", "factorial-seeds", "factorial-decoding", "decoding-contrasts", "facedec-rerun", "spatial-controls", "alpha-sweep"]
 assert re.findall(r"\\label\{tab:s-([^}]+)\}", SUPP_TABLES) == expected_tables
 assert "Tables S3--S6" in TEX_SOURCE and "Table S7" in TEX_SOURCE and "Table S8" in TEX_SOURCE
 
