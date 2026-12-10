@@ -66,23 +66,32 @@ sa = {k: np.asarray(v["per_subject_pcc"], dtype=float) for k, v in single.items(
 L: list[str] = []
 A = L.append
 
+RC = RESULTS / "reviewer-controls-2026-12-09"
+facedec = json.loads((RC / "summary_facedec_recon_rerun.json").read_text())
+facedec_sub_ids = sorted(facedec["results"]["softhfc"]["default"]["per_subject"])
+assert len(facedec_sub_ids) == len(sa["default"])
+for i, sid in enumerate(facedec_sub_ids):
+    rerun_val = facedec["results"]["softhfc"]["default"]["per_subject"][sid]["historical_protocol_pcc"]
+    assert abs(rerun_val - sa["default"][i]) < 2e-5, (i, sid, rerun_val, sa["default"][i])
+
 # --- single-axis per-participant -------------------------------------------
 A(r"\begin{table*}[htbp]\centering\footnotesize")
 A(r"\setlength{\tabcolsep}{2.5pt}")
-A(r"\begin{tabular}{l" + "r" * len(SINGLE_MODES) + "}")
+A(r"\begin{tabular}{ll" + "r" * len(SINGLE_MODES) + "}")
 A(r"\toprule")
-A("Participant & " + " & ".join(
+A("Index & Dataset ID & " + " & ".join(
     ["Default", "GRAD tag", "Zero ori.", "Rev. ori.", "Scrambled"]) + r" \\")
 A(r"\midrule")
 for i in range(len(sa["default"])):
-    A(f"P{i + 1:02d} & " + " & ".join(f"{sa[m][i]:.4f}" for m, _ in SINGLE_MODES) + r" \\")
+    A(f"P{i + 1:02d} & \\texttt{{{facedec_sub_ids[i]}}} & " + " & ".join(f"{sa[m][i]:.4f}" for m, _ in SINGLE_MODES) + r" \\")
 A(r"\midrule")
-A("Mean & " + " & ".join(f"{sa[m].mean():.4f}" for m, _ in SINGLE_MODES) + r" \\")
+A("Mean & -- & " + " & ".join(f"{sa[m].mean():.4f}" for m, _ in SINGLE_MODES) + r" \\")
 A(r"\bottomrule\end{tabular}")
 A(r"\caption{Zero-shot reconstruction PCC per participant on FACE-DEC (ds005107), "
-  r"50 shared channels, Soft-HFC $\alpha=0.25$. Participants are indexed in the saved "
-  r"record order, which is not the dataset's own participant numbering. Waveforms are "
-  r"identical across columns; only the metadata supplied to the tokenizer differs.}")
+  r"50 shared channels, Soft-HFC $\alpha=0.25$. Each saved record index (P01--P21) is mapped "
+  r"to its sorted OpenNeuro \texttt{ds005107} participant ID (the public release omits "
+  r"\texttt{sub-05} and \texttt{sub-12}). Waveforms are identical across columns; only the "
+  r"metadata supplied to the tokenizer differs.}")
 A(r"\label{tab:s-single-per-subject}\end{table*}")
 A("")
 
@@ -153,6 +162,7 @@ A("SD & " + " & ".join(f"{report['seed_sensitivity'][f'{f}_{t}']['sd']:.4f}" for
 finish_table(r"Seed-specific cohort axis-minus-random PCC contrasts, trial-weighted. SD is the descriptive population SD across the ten observed seed-specific means (divisor ten), not a standard error. Group sizes exactly match axis counts in the generating script. Every participant contrast is positive for every seed in all four tag/filter combinations.", "tab:s-factorial-seeds")
 
 start_table("lllrrrr", r"Filter & Tag & Partition & Probe [95\% CI] & Ctrl A & Classical [95\% CI] & Cl. $>$ Pr.")
+cl_vs_pr_ps = []
 for f in ("raw", "softhfc"):
     for t in ("mag", "grad"):
         for m, label in labels.items():
@@ -162,8 +172,22 @@ for f in ("raw", "softhfc"):
             pr, ctrl, cl = vals
             pl, ph = bootstrap_ci(pr); cll, clh = bootstrap_ci(cl)
             assert pl <= 50 <= ph and cl.mean() > pr.mean()
+            cl_vs_pr_ps.append(exact_sign_flip_p(cl - pr))
             A(f"{'Raw' if f == 'raw' else 'Soft-HFC'} & {t.upper()} & {label} & {pr.mean():.2f} [{pl:.2f}, {ph:.2f}] & {ctrl.mean():.2f} & {cl.mean():.2f} [{cll:.2f}, {clh:.2f}] & {int((cl > pr).sum())}/{len(subjects)}" + r" \\")
-finish_table(r"Full-array factorial Braille balanced accuracy (\%), with participant bootstrap intervals. Ctrl A denotes the random-initialization control. Random decoding is available only at seed 42, with group sizes exactly matched to the axes; reconstruction averages ten seeds. Every pretrained-probe interval includes chance; this does not establish equivalence.", "tab:s-factorial-decoding")
+n_ge_05 = sum(p >= 0.05 for p in cl_vs_pr_ps)
+p_min_cp, p_max_cp = min(cl_vs_pr_ps), max(cl_vs_pr_ps)
+p_min_ge05 = min(p for p in cl_vs_pr_ps if p >= 0.05)
+assert n_ge_05 == 11
+finish_table(
+    r"Full-array factorial tactile finger-stimulation (Braille) balanced accuracy (\%), with "
+    r"participant bootstrap intervals. Ctrl A denotes the random-initialization control. "
+    r"Random decoding is available only at seed 42, with group sizes exactly matched to the "
+    r"axes; reconstruction averages ten seeds. Every pretrained-probe interval includes "
+    r"chance; this does not establish equivalence. Paired exact two-sided sign-flip tests "
+    f"of classical minus pretrained probe give $p \\ge {p_min_ge05:.3f}$ in {n_ge_05}/12 "
+    f"configurations (up to $p = {p_max_cp:.3f}$; only Soft-HFC GRAD random reaches "
+    f"$p = {p_min_cp:.4f}$ unadjusted).",
+    "tab:s-factorial-decoding")
 
 start_table("lllrrrr", r"Filter & Tag & Probe contrast & Mean $\Delta$ & 95\% CI & Positive & Exact $p$")
 for f in ("raw", "softhfc"):
@@ -176,8 +200,6 @@ for f in ("raw", "softhfc"):
 finish_table(r"Paired pretrained-probe decoding contrasts in balanced-accuracy percentage points, ten participants. Random partitions use seed 42. Intervals use 20{,}000 participant bootstrap draws; exact two-sided sign-flip tests are exploratory and unadjusted for multiplicity. Positive counts strictly positive participant differences. Every interval includes zero; this does not establish equivalence.", "tab:s-decoding-contrasts")
 
 # --- corrected-pipeline rerun and reviewer controls (2026-12-09) -------------
-RC = RESULTS / "reviewer-controls-2026-12-09"
-facedec = json.loads((RC / "summary_facedec_recon_rerun.json").read_text())
 controls = json.loads((RC / "summary_nottingham_reviewer_controls.json").read_text())
 ledger_cmp = facedec["comparison_to_historical_ledger_softhfc"]
 

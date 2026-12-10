@@ -1,6 +1,6 @@
 # Supplementary Material: Cross-Hardware Generalization of Electrophysiological Foundation Models: An Empirical Evaluation on Optically Pumped Magnetometers
 
-**Target Venue:** *NeurIPS NeuroAI Workshop*  
+**Format:** *Supplementary Material to Extended Technical Report*  
 **Authors:** Samer Zumot, Marzieh Zare  
 **Correspondence:** `srzumot@gmail.com`  
 **Repository:** `https://github.com/samerzumot/opm-bridge`
@@ -112,45 +112,45 @@ No emotion-attribute benchmark was run, so no emotion row is reported.
 
 ## Section S4: Triaxial Nottingham Full Factorial Matrix
 
-**Table S3:** Complete $2 \times 3$ factorial evaluation across 10 adult participants with 192-channel triaxial OPMs (Zenodo 11126593, 84 trials/subject = 840 trials total, 10,000 subject-level bootstrap resamples).
+**Table S3:** Complete $2 \times 3$ factorial evaluation (magnetometer tag `MAG=1`) across 10 adult participants with 192-channel triaxial OPMs (Zenodo 11126593, 84 trials/subject = 840 trials total, corrected zero-based event alignment, 20,000 subject-level bootstrap resamples; random-split PCC averages 10 size-matched seeds while decoding uses seed 42).
 
 | Architecture Mode | Filtering Condition | Channel Count | Zero-Shot PCC [95% CI] | Braille Decoding BACC [95% CI] | Paired Test vs Control |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Monolithic Triaxial** | Raw (Unfiltered) | 155–176 | 0.3726 [0.3416, 0.4046] | 48.24% [43.64, 52.67] | Monolithic Raw Baseline |
-| **Monolithic Triaxial** | Soft-HFC ($\alpha=0.25$) | 155–176 | 0.3461 [0.3115, 0.3816] | 49.07% [44.99, 52.89] | Monolithic Soft-HFC Baseline |
-| **Random 3-way Split** | Raw (Unfiltered) | 3 × ~55 | 0.3995 [0.3697, 0.4287] | 50.83% [46.31, 54.90] | $\Delta = +0.0269$ vs Raw Mono ($p = 0.0016$) |
-| **Random 3-way Split** | Soft-HFC ($\alpha=0.25$) | 3 × ~55 | 0.3753 [0.3421, 0.4076] | 48.51% [43.47, 53.00] | $\Delta = +0.0292$ vs HFC Mono ($p = 0.0016$) |
-| **Radial Isolation ($Z$)** | Raw (Unfiltered) | 55–60 | 0.4944 [0.4667, 0.5265] | 47.19% [40.76, 53.44] | $\Delta = +0.1218$ vs Raw Mono ($p = 0.0016$) |
-| **Tangential Only ($X/Y$)** | Raw (Unfiltered) | 100–116 | 0.4446 [0.4112, 0.4771] | 49.35% [46.06, 52.51] | $\Delta = +0.0720$ vs Raw Mono ($p = 0.0016$) |
-| **Axis-Partitioned ($Z/X/Y$)** | Raw (Unfiltered) | 155–176 | **0.5130 [0.4840, 0.5432]** | 47.53% [43.22, 51.88] | **$\Delta = +0.1135$ vs Random Raw ($p = 0.0016$)** |
-| **Axis-Partitioned ($Z/X/Y$)** | Soft-HFC ($\alpha=0.25$) | 155–176 | **0.4849 [0.4507, 0.5199]** | 50.19% [43.72, 56.40] | **$\Delta = +0.1096$ vs Random HFC ($p = 0.0016$)** |
+| **Monolithic Triaxial** | Raw | 155–176 | 0.3727 [0.3406, 0.4051] | 48.88% [43.44, 52.93] | Monolithic Raw Baseline |
+| **Monolithic Triaxial** | Soft-HFC ($\alpha=0.25$) | 155–176 | 0.3457 [0.3100, 0.3808] | 49.00% [44.47, 52.54] | Monolithic Soft-HFC Baseline |
+| **Random 3-way Split (10-seed)** | Raw | 3 × ~55 | 0.4015 [0.3718, 0.4311] | 49.65% [44.06, 55.07] | $\Delta = +0.0288$ vs Raw Mono (exact $p = 0.0020$) |
+| **Random 3-way Split (10-seed)** | Soft-HFC ($\alpha=0.25$) | 3 × ~55 | 0.3785 [0.3457, 0.4105] | 50.40% [44.62, 55.18] | $\Delta = +0.0328$ vs HFC Mono (exact $p = 0.0020$) |
+| **Radial Isolation ($Z$)** | Raw | 55–60 | 0.4981 [0.4708, 0.5312] | 51.33% [46.06, 56.54] | $\Delta = +0.1254$ vs Raw Mono (exact $p = 0.0020$) |
+| **Tangential Only ($X/Y$)** | Raw | 100–116 | 0.4446 [0.4116, 0.4767] | 49.57% [45.82, 53.22] | $\Delta = +0.0719$ vs Raw Mono (exact $p = 0.0020$) |
+| **Axis-Partitioned ($Z/X/Y$)** | Raw | 155–176 | **0.5128 [0.4834, 0.5434]** | 48.50% [43.82, 52.64] | **$\Delta = +0.1113$ vs Random Raw (exact $p = 0.0020$)** |
+| **Axis-Partitioned ($Z/X/Y$)** | Soft-HFC ($\alpha=0.25$) | 155–176 | **0.4847 [0.4508, 0.5185]** | 51.03% [46.07, 55.32] | **$\Delta = +0.1063$ vs Random HFC (exact $p = 0.0020$)** |
 
-**Disentanglement Analysis:**
-- Under Soft-HFC: $\Delta_{\text{capacity}} = +0.0292$ (21.0%), $\Delta_{\text{orthogonal}} = +0.1096$ (79.0%). Total gain = $+0.1388$.
-- Under Raw: $\Delta_{\text{capacity}} = +0.0269$ (19.2%), $\Delta_{\text{orthogonal}} = +0.1135$ (80.8%). Total gain = $+0.1404$.
-- In both regimes, approximately 80% of the spatial bottleneck is attributable to directional vector interference.
+**Algebraic Partition of Total Gain (MAG tag):**
+- Under Soft-HFC: random-minus-mono $= +0.0328$ (23.6%), axis-minus-random $= +0.1063$ (76.4%). Total gain $= +0.1390$.
+- Under Raw: random-minus-mono $= +0.0288$ (20.6%), axis-minus-random $= +0.1113$ (79.4%). Total gain $= +0.1401$.
+- Under GRAD, random-minus-mono is $+0.0512$ (40.6% Soft-HFC) and $+0.0443$ (39.4% Raw), while axis-minus-random is $+0.0750$ (59.4%) and $+0.0681$ (60.6%).
 
 ### S4.1 Robustness Across Multi-Seed Partitions and Sensor-Type Tags
 To eliminate potential confounds from partition sizing or arbitrary permutation seeds, we conducted two diagnostic controls across the cohort:
 
-**Table S4:** Factorial crossing of sensor type tag (`MAG=1` vs. `GRAD=2`) with partitioning architectures across raw and Soft-HFC filtering on Zenodo 11126593 (10 adult subjects, 84 trials/subject, trial-weighted zero-shot PCC [95% bootstrap CI]).
+**Table S4:** Factorial crossing of sensor type tag (`MAG=1` vs. `GRAD=2`) with partitioning architectures across raw and Soft-HFC filtering on Zenodo 11126593 (10 adult subjects, 84 trials/subject, corrected zero-based event alignment, trial-weighted zero-shot PCC [95% bootstrap CI], exact two-sided sign-flip $p$-value).
 
-| Filtering Condition | Architecture Mode | Tag = Magnetometer (`MAG=1`) | Tag = Gradiometer (`GRAD=2`) | Tag Remapping Effect ($\Delta$) | Paired Test ($p$-value) |
+| Filtering Condition | Architecture Mode | Tag = Magnetometer (`MAG=1`) | Tag = Gradiometer (`GRAD=2`) | Tag Remapping Effect ($\Delta$) | Exact Paired Test ($p$) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Raw** | Monolithic (16 queries) | 0.3726 [0.3420, 0.4046] | 0.3728 [0.3394, 0.4062] | +0.0002 [-0.0069, +0.0076] | $p = 0.9414$ (Null) |
-| **Raw** | Radial Only ($Z$) | 0.5141 [0.4852, 0.5482] | 0.5476 [0.5199, 0.5777] | +0.0335 [+0.0245, +0.0435] | $p = 0.0016$ |
-| **Raw** | Tangential Only ($XY$) | 0.4359 [0.4070, 0.4640] | 0.4059 [0.3816, 0.4291] | -0.0300 [-0.0390, -0.0212] | $p = 0.0016$ |
-| **Raw** | Random Split (Seed 42) | 0.4014 [0.3710, 0.4318] | 0.4198 [0.3961, 0.4434] | +0.0184 [+0.0089, +0.0284] | $p = 0.0016$ |
-| **Raw** | Axis-Partitioned ($Z, X, Y$) | **0.5138 [0.4852, 0.5436]** | **0.4862 [0.4657, 0.5066]** | -0.0276 [-0.0430, -0.0118] | $p = 0.0039$ |
-| **Soft-HFC** | Monolithic (16 queries) | 0.3456 [0.3116, 0.3809] | 0.3471 [0.3145, 0.3793] | +0.0015 [-0.0061, +0.0090] | $p = 0.7344$ (Null) |
-| **Soft-HFC** | Radial Only ($Z$) | 0.4893 [0.4596, 0.5236] | 0.5260 [0.4991, 0.5554] | +0.0367 [+0.0278, +0.0465] | $p = 0.0016$ |
-| **Soft-HFC** | Tangential Only ($XY$) | 0.4091 [0.3748, 0.4422] | 0.3917 [0.3677, 0.4154] | -0.0174 [-0.0259, -0.0091] | $p = 0.0016$ |
-| **Soft-HFC** | Random Split (Seed 42) | 0.3773 [0.3444, 0.4102] | 0.3978 [0.3748, 0.4206] | +0.0205 [+0.0118, +0.0298] | $p = 0.0016$ |
-| **Soft-HFC** | Axis-Partitioned ($Z, X, Y$) | **0.4856 [0.4518, 0.5201]** | **0.4723 [0.4504, 0.4944]** | -0.0133 [-0.0272, +0.0008] | $p = 0.0703$ (Null) |
+| **Raw** | Monolithic (16 queries) | 0.3727 [0.3406, 0.4051] | 0.3732 [0.3387, 0.4074] | +0.0005 [-0.0100, +0.0109] | $p = 0.9141$ (Null) |
+| **Raw** | Radial Only ($Z$) | 0.4981 [0.4708, 0.5312] | 0.5681 [0.5422, 0.5992] | +0.0700 [+0.0608, +0.0807] | $p = 0.0020$ |
+| **Raw** | Tangential Only ($XY$) | 0.4446 [0.4116, 0.4767] | 0.4096 [0.3785, 0.4388] | -0.0350 [-0.0424, -0.0278] | $p = 0.0020$ |
+| **Raw** | Random Split (10-seed mean) | 0.4015 [0.3718, 0.4311] | 0.4176 [0.3891, 0.4458] | +0.0160 [+0.0072, +0.0239] | $p = 0.0098$ |
+| **Raw** | Axis-Partitioned ($Z, X, Y$) | **0.5128 [0.4834, 0.5434]** | **0.4857 [0.4647, 0.5063]** | -0.0271 [-0.0406, -0.0140] | $p = 0.0059$ |
+| **Soft-HFC** | Monolithic (16 queries) | 0.3457 [0.3100, 0.3808] | 0.3469 [0.3141, 0.3794] | +0.0012 [-0.0105, +0.0115] | $p = 0.8438$ (Null) |
+| **Soft-HFC** | Radial Only ($Z$) | 0.4691 [0.4439, 0.4993] | 0.5468 [0.5219, 0.5746] | +0.0777 [+0.0697, +0.0869] | $p = 0.0020$ |
+| **Soft-HFC** | Tangential Only ($XY$) | 0.4192 [0.3784, 0.4587] | 0.4007 [0.3669, 0.4328] | -0.0185 [-0.0274, -0.0092] | $p = 0.0098$ |
+| **Soft-HFC** | Random Split (10-seed mean) | 0.3785 [0.3457, 0.4105] | 0.3981 [0.3707, 0.4251] | +0.0197 [+0.0083, +0.0295] | $p = 0.0117$ |
+| **Soft-HFC** | Axis-Partitioned ($Z, X, Y$) | **0.4847 [0.4508, 0.5185]** | **0.4732 [0.4505, 0.4956]** | -0.0116 [-0.0252, +0.0021] | $p = 0.1445$ (Null) |
 
-1. **10-Seed Size-Matched Permutations:** Rather than equal thirds, random partitions were constructed to match each participant's exact empirical physical channel counts $(|Z|, |X|, |Y|)$ across 10 random seeds (`seeds = [42, 101, ..., 109]`). The distribution of $(\text{Axis} - \text{Random})$ was tightly clustered: $\Delta = +0.1120 \pm 0.0049$ (Raw, range $[+0.1009, +0.1215]$) and $\Delta = +0.1071 \pm 0.0049$ (Soft-HFC, range $[+0.0969, +0.1178]$). All 10 seeds yielded paired sign-flip permutation $p = 0.0016$, proving the capacity control is immune to seed artifacts.
-2. **Sensor Tag $\times$ Partition Cross:** Remapping all triaxial channels to `GRAD=2` confirmed that the axis advantage does not collapse under gradiometer embeddings. Under `GRAD=2`, the axis-partitioned adapter achieved $PCC = 0.4862$ [0.4657, 0.5066] (Raw) and $0.4723$ [0.4504, 0.4944] (Soft-HFC), and outperformed the size-matched random capacity control ($\Delta = +0.0688 \pm 0.0049$ in Raw; $\Delta = +0.0745 \pm 0.0051$ in Soft-HFC, $p = 0.0016$). Monolithic triaxial reconstruction did not improve under `GRAD=2` ($0.3726 \to 0.3728$ in Raw; $0.3456 \to 0.3471$ in Soft-HFC): coincident cross-axis interference suppresses the sensor-tag benefit until the orthogonal axes are isolated.
-3. **Per-Trial vs. Batch-Weighted Aggregation:** Computing individual trial PCC values for all 84 trials per participant confirms that trial-weighted and batch-weighted aggregations match within $\pm 0.0007$, so post-hoc reweighting is reproducible.
+1. **10-Seed Size-Matched Permutations:** Rather than equal thirds, random partitions were constructed to match each participant's exact empirical physical channel counts $(|Z|, |X|, |Y|)$ across 10 random seeds (`seeds = [42, 101, ..., 109]`). The distribution of seed-specific cohort $(\text{Axis} - \text{Random})$ means is tightly clustered: $\Delta = +0.1113 \pm 0.0050$ (Raw, range $[+0.0999, +0.1211]$) and $\Delta = +0.1063 \pm 0.0051$ (Soft-HFC, range $[+0.0958, +0.1173]$). Every participant contrast is positive for every seed (exact two-sided sign-flip $p = 0.0020$).
+2. **Sensor Tag $\times$ Partition Cross:** Remapping all triaxial channels to `GRAD=2` confirmed that the axis advantage persists under gradiometer embeddings ($PCC = 0.4857$ [0.4647, 0.5063] Raw and $0.4732$ [0.4505, 0.4956] Soft-HFC; axis-minus-random $\Delta = +0.0681 \pm 0.0049$ Raw and $+0.0750 \pm 0.0051$ Soft-HFC, exact $p = 0.0020$). Monolithic triaxial reconstruction shows no tag gain ($0.3727 \to 0.3732$ Raw; $0.3457 \to 0.3469$ Soft-HFC), and the paired interaction $(A - R)_{\text{GRAD}} - (A - R)_{\text{MAG}}$ is negative in all 10 participants ($-0.0431$ Raw, $-0.0312$ Soft-HFC, exact $p = 0.0020$).
+3. **Per-Trial vs. Batch-Weighted Aggregation:** Computing individual trial PCC values for all 84 trials per participant confirms that cohort trial-weighted and batch-weighted means agree within $0.0010$.
 
 ### S4.2 Spatial-Cluster Control, Stimulus-Locked Endpoint, and HFC Robustness
 
@@ -263,4 +263,4 @@ All FACE-DEC and SQUID reconstruction results were recomputed from freshly strea
 
 Every recomputed Soft-HFC value matches the ledger to within $2 \times 10^{-6}$ PCC. The tag effect on raw inputs is $\Delta = +0.1171$ [$+0.1134, +0.1207$] (21/21 participants, $p = 10^{-4}$); on the evoked endpoint $\Delta = +0.1363$ [$+0.1188, +0.1535$] under Soft-HFC and $+0.1221$ raw (21/21 each). Band-power ratios (reconstruction over target) show the gradiometer-tag reconstructions carry less low-frequency power than the magnetometer-tag ones (delta band: 0.43 vs. 0.63 Soft-HFC; 0.45 vs. 0.75 raw) while improving every fidelity metric, so the PCC gain is not low-frequency amplitude chasing.
 
-The SQUID diagnostic (`ds000117`, sub-01) reproduces exactly under the rerun: full-array 0.4177, magnetometers 0.4105, gradiometers 0.4473, magnetometers tagged as gradiometers 0.7130 ($\Delta = +0.3025$). Randomly initialized decoding controls are drawn across 10 fixed seeds (Section 4.5 of the main text); the original single-draw control used an unseeded initialization and is superseded. Complete ledgers, per-subject values, cache hashes, and partition assignments are in `results/reviewer-controls-2026-12-09/`.
+The SQUID diagnostic (`ds000117`, sub-01, run-01, 82 epochs) reproduces exactly under the rerun: full-array 0.4177, magnetometers 0.4105, gradiometers 0.4473, magnetometers tagged as gradiometers 0.7130 ($\Delta = +0.3025$). Extended per-trial reconstruction diagnostics (`results/reviewer-controls-2026-12-09/summary_ds000117_squid_recon_extended.json`) confirm that the SQUID tag jump is not a correlation or smoothing artifact: per-trial PCC rises from 0.3931 [0.3874, 0.3998] to 0.7110 [0.7056, 0.7166] (paired $\Delta = +0.3179$ [$+0.3130, +0.3230$], 82/82 epochs; trials within one participant are not independent subjects), NMSE drops from 0.8973 to 0.4893 (vs. 0.8090 for native gradiometers and 0.8497 full array), amplitude ratio rises from 0.6614 to 0.7348 (vs. 0.5578 native gradiometers), and reconstruction-to-target band-power ratio increases in every canonical band (delta $0.60 \to 0.69$, theta $0.49 \to 0.60$, alpha $0.36 \to 0.56$, beta $0.30 \to 0.43$, gamma $0.064 \to 0.068$). Randomly initialized decoding controls are drawn across 10 fixed seeds (Section 4.5 of the main text); the original single-draw control used an unseeded initialization and is superseded. Complete ledgers, per-subject values, cache hashes, and partition assignments are in `results/reviewer-controls-2026-12-09/`.

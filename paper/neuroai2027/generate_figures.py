@@ -253,7 +253,7 @@ axes[0, 2].set_ylim(0, 0.84)
 axes[0, 2].set_ylabel("Reconstruction PCC")
 axes[0, 2].grid(axis="y", color=GRID, linewidth=0.5)
 axes[0, 2].set_axisbelow(True)
-panel_label(axes[0, 2], "C", "SQUID control (1 participant)")
+panel_label(axes[0, 2], "C", "SQUID control (n=1)")
 
 factorial_report, fx, factorial_contrasts = write_factorial()
 

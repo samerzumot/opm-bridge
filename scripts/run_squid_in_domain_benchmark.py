@@ -39,6 +39,16 @@ from opm_bridge.eval.metrics import (
 from opm_bridge.models.wrapper import load_brainomni_backbone
 from opm_bridge.preprocessing.sensor_mapping import sensortype_wise_normalize
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_nottingham_reviewer_controls import (  # noqa: E402
+    band_power_ratios,
+    per_trial_amp_ratio,
+    per_trial_nmse,
+)
+from run_nottingham_tag_partition_factorial import (  # noqa: E402
+    compute_per_trial_pcc,
+)
+
 ERP_START_SAMPLE = 64
 ERP_END_SAMPLE = 192
 ERP_START_TOKEN = 1
@@ -170,7 +180,70 @@ def extract_representations(
     return np.concatenate(feats, axis=0)
 
 
-def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
+@torch.no_grad()
+def evaluate_reconstruction_extended(
+    tokenizer: torch.nn.Module,
+    x: torch.Tensor,
+    pos_ori: torch.Tensor,
+    sensor_type: torch.Tensor,
+    device: torch.device,
+    batch_size: int = 16,
+) -> Dict:
+    """Compute historical batch-level PCC plus per-trial PCC/NMSE/amplitude/band-power ratios."""
+    tokenizer.eval()
+    tokenizer.to(device)
+    batch_pccs: List[float] = []
+    trial_pccs: List[float] = []
+    trial_nmses: List[float] = []
+    trial_amps: List[float] = []
+    rec_chunks: List[torch.Tensor] = []
+    tgt_chunks: List[torch.Tensor] = []
+
+    pos_dev = pos_ori.unsqueeze(0).to(device)
+    st_dev = sensor_type.unsqueeze(0).to(device)
+
+    for i in range(0, len(x), batch_size):
+        if (i // batch_size) % 10 == 0:
+            print(f"  Processed {i}/{len(x)} epochs...", flush=True)
+        xb = x[i : i + batch_size].to(device)
+        b = len(xb)
+        pos_b = pos_dev.expand(b, -1, -1)
+        st_b = st_dev.expand(b, -1)
+
+        x_unf = tokenizer.unfold(xb, overlap_ratio=0.0)
+        x_tgt = tokenizer.norm_target(x_unf)
+        se = tokenizer.sensor_embed(pos_b, st_b)
+        feat = tokenizer.encoder(x_unf, se)
+        q_feat, _, _ = tokenizer.quantizer(feat)
+        x_rec = tokenizer.decoder(q_feat, se).float()
+
+        batch_pccs.append(float(get_pcc(x_tgt, x_rec).cpu().item()))
+        trial_pccs.extend(compute_per_trial_pcc(x_rec, x_tgt).tolist())
+        trial_nmses.extend(per_trial_nmse(x_rec, x_tgt).tolist())
+        trial_amps.extend(per_trial_amp_ratio(x_rec, x_tgt).tolist())
+        rec_chunks.append(x_rec.cpu())
+        tgt_chunks.append(x_tgt.cpu())
+
+    rec_all = torch.cat(rec_chunks, dim=0)
+    tgt_all = torch.cat(tgt_chunks, dim=0)
+    tp = np.asarray(trial_pccs, dtype=np.float64)
+    tn = np.asarray(trial_nmses, dtype=np.float64)
+    ta = np.asarray(trial_amps, dtype=np.float64)
+    ci_p = subject_bootstrap_ci(tp, n_resamples=10_000, rng_seed=42)
+    ci_n = subject_bootstrap_ci(tn, n_resamples=10_000, rng_seed=42)
+    ci_a = subject_bootstrap_ci(ta, n_resamples=10_000, rng_seed=42)
+    return {
+        "batch_weighted_pcc": float(np.mean(batch_pccs)),
+        "pcc_trial_weighted": {"mean": ci_p.mean, "ci_low": ci_p.ci_low, "ci_high": ci_p.ci_high, "std": float(tp.std())},
+        "nmse_trial_weighted": {"mean": ci_n.mean, "ci_low": ci_n.ci_low, "ci_high": ci_n.ci_high, "std": float(tn.std())},
+        "amp_ratio_trial_weighted": {"mean": ci_a.mean, "ci_low": ci_a.ci_low, "ci_high": ci_a.ci_high, "std": float(ta.std())},
+        "band_power_ratios_rec_over_target": band_power_ratios(rec_all, tgt_all),
+        "n_trials": int(len(trial_pccs)),
+        "trial_pccs": trial_pccs,
+    }
+
+
+def run_squid_benchmark(cache_path: Path, out_path: Path, recon_only: bool = False) -> None:
     device = get_default_device()
     print(f"Loading SQUID dataset from {cache_path}...")
     d = torch.load(cache_path, map_location="cpu", weights_only=False)
@@ -201,18 +274,21 @@ def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
     results: Dict[str, dict] = {}
 
     # =========================================================================
-    # Part 1: Zero-Shot Reconstruction Pearson Correlation (PCC)
+    # Part 1: Zero-Shot Reconstruction PCC + Extended Diagnostics (NMSE, Amp, Bands)
     # =========================================================================
-    print("\n--- Part 1: Zero-Shot Reconstruction PCC ---")
+    print("\n--- Part 1: Zero-Shot Reconstruction PCC & Extended Diagnostics ---")
     pcc_results = {}
+    recon_extended = {}
 
     # 1. Full 306 SQUID channels
     print("Evaluating Full 306 SQUID channels...")
-    pcc_full = evaluate_reconstruction_pcc(
+    ext_full = evaluate_reconstruction_extended(
         pretrained_bb.tokenizer, x, pos_ori, sensor_type, device
     )
-    print(f"  Full 306 ch PCC: {pcc_full:.4f}")
+    pcc_full = ext_full["batch_weighted_pcc"]
+    print(f"  Full 306 ch PCC: {pcc_full:.4f} | NMSE: {ext_full['nmse_trial_weighted']['mean']:.4f} | Amp: {ext_full['amp_ratio_trial_weighted']['mean']:.4f}")
     pcc_results["full_306ch"] = pcc_full
+    recon_extended["full_306ch"] = ext_full
 
     # 2. 102 Magnetometers only
     print("Evaluating 102 Magnetometers only...")
@@ -220,11 +296,13 @@ def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
     pos_mag = pos_ori[mag_mask]
     st_mag = sensor_type[mag_mask]
     x_mag_norm = torch.stack([torch.from_numpy(sensortype_wise_normalize(x_mag[i].numpy(), st_mag.numpy())) for i in range(len(x_mag))])
-    pcc_mag = evaluate_reconstruction_pcc(
+    ext_mag = evaluate_reconstruction_extended(
         pretrained_bb.tokenizer, x_mag_norm, pos_mag, st_mag, device
     )
-    print(f"  102 Mag only PCC: {pcc_mag:.4f}")
+    pcc_mag = ext_mag["batch_weighted_pcc"]
+    print(f"  102 Mag only PCC: {pcc_mag:.4f} | NMSE: {ext_mag['nmse_trial_weighted']['mean']:.4f} | Amp: {ext_mag['amp_ratio_trial_weighted']['mean']:.4f}")
     pcc_results["mag_102ch"] = pcc_mag
+    recon_extended["mag_102ch"] = ext_mag
 
     # 3. 204 Gradiometers only
     print("Evaluating 204 Gradiometers only...")
@@ -232,23 +310,51 @@ def run_squid_benchmark(cache_path: Path, out_path: Path) -> None:
     pos_grad = pos_ori[grad_mask]
     st_grad = sensor_type[grad_mask]
     x_grad_norm = torch.stack([torch.from_numpy(sensortype_wise_normalize(x_grad[i].numpy(), st_grad.numpy())) for i in range(len(x_grad))])
-    pcc_grad = evaluate_reconstruction_pcc(
+    ext_grad = evaluate_reconstruction_extended(
         pretrained_bb.tokenizer, x_grad_norm, pos_grad, st_grad, device
     )
-    print(f"  204 Grad only PCC: {pcc_grad:.4f}")
+    pcc_grad = ext_grad["batch_weighted_pcc"]
+    print(f"  204 Grad only PCC: {pcc_grad:.4f} | NMSE: {ext_grad['nmse_trial_weighted']['mean']:.4f} | Amp: {ext_grad['amp_ratio_trial_weighted']['mean']:.4f}")
     pcc_results["grad_204ch"] = pcc_grad
+    recon_extended["grad_204ch"] = ext_grad
 
     # 4. Inverse control: Remap Magnetometers to GRAD (sensor_type = 2)
     print("Evaluating Inverse Control: SQUID Magnetometers remapped to GRAD...")
     st_mag_as_grad = torch.full_like(st_mag, 2)
-    pcc_mag_as_grad = evaluate_reconstruction_pcc(
+    ext_mag_as_grad = evaluate_reconstruction_extended(
         pretrained_bb.tokenizer, x_mag_norm, pos_mag, st_mag_as_grad, device
     )
-    print(f"  102 Mag as GRAD PCC: {pcc_mag_as_grad:.4f}")
+    pcc_mag_as_grad = ext_mag_as_grad["batch_weighted_pcc"]
+    print(f"  102 Mag as GRAD PCC: {pcc_mag_as_grad:.4f} | NMSE: {ext_mag_as_grad['nmse_trial_weighted']['mean']:.4f} | Amp: {ext_mag_as_grad['amp_ratio_trial_weighted']['mean']:.4f}")
     pcc_results["mag_as_grad"] = pcc_mag_as_grad
     pcc_results["delta_mag_remapped_to_grad"] = pcc_mag_as_grad - pcc_mag
+    recon_extended["mag_as_grad"] = ext_mag_as_grad
+
+    # Paired per-trial contrast (within-subject n_trials, not independent subjects).
+    tp_diff = np.asarray(ext_mag_as_grad["trial_pccs"]) - np.asarray(ext_mag["trial_pccs"])
+    ci_diff = subject_bootstrap_ci(tp_diff, n_resamples=10_000, rng_seed=42)
+    recon_extended["paired_trial_contrast_mag_as_grad_minus_mag"] = {
+        "note": "Within-participant across-trial summary for sub-01 run-01 only (trials are not independent participants).",
+        "delta_pcc": ci_diff.mean,
+        "trial_bootstrap_ci_low": ci_diff.ci_low,
+        "trial_bootstrap_ci_high": ci_diff.ci_high,
+        "n_trials_positive": int(np.sum(tp_diff > 0)),
+        "n_trials": int(len(tp_diff)),
+    }
+
+    # Drop raw trial_pccs lists from top-level summary for compactness while keeping summary stats.
+    for k in ("full_306ch", "mag_102ch", "grad_204ch", "mag_as_grad"):
+        recon_extended[k].pop("trial_pccs", None)
 
     results["reconstruction_pcc"] = pcc_results
+    results["reconstruction_extended"] = recon_extended
+
+    if recon_only:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_path, "w") as f:
+            json.dump(results, f, indent=2)
+        print(f"\nReconstruction-only SQUID diagnostics saved to {out_path}")
+        return
 
     # =========================================================================
     # Part 2: Evoked Visual Detection (Baseline vs. Post-stimulus)
@@ -365,5 +471,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run SQUID in-domain benchmark")
     parser.add_argument("--cache", type=str, default="data/cache/ds000117/sub-01/sub-01_ses-meg_run-01_256hz.pt")
     parser.add_argument("--out", type=str, default="results/summary_ds000117_squid_baseline.json")
+    parser.add_argument("--recon-only", action="store_true", help="Run only Part 1 reconstruction + extended diagnostics")
     args = parser.parse_args()
-    run_squid_benchmark(Path(args.cache), Path(args.out))
+    run_squid_benchmark(Path(args.cache), Path(args.out), recon_only=args.recon_only)

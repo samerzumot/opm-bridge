@@ -1,0 +1,135 @@
+{
+  "reconstruction_pcc": {
+    "full_306ch": 0.4177417407433192,
+    "mag_102ch": 0.4104951669772466,
+    "grad_204ch": 0.4473156879345576,
+    "mag_as_grad": 0.7129924893379211,
+    "delta_mag_remapped_to_grad": 0.30249732236067456
+  },
+  "reconstruction_extended": {
+    "full_306ch": {
+      "batch_weighted_pcc": 0.4177417407433192,
+      "pcc_trial_weighted": {
+        "mean": 0.4067889444711732,
+        "ci_low": 0.40210262024547994,
+        "ci_high": 0.4117567576649712,
+        "std": 0.02232181674926582
+      },
+      "nmse_trial_weighted": {
+        "mean": 0.8496518331329997,
+        "ci_low": 0.8447588349260935,
+        "ci_high": 0.854464348950764,
+        "std": 0.022221935677180525
+      },
+      "amp_ratio_trial_weighted": {
+        "mean": 0.5761261982161824,
+        "ci_low": 0.5706581297262413,
+        "ci_high": 0.582248710659219,
+        "std": 0.027109458923970608
+      },
+      "band_power_ratios_rec_over_target": {
+        "delta": 0.39046454429626465,
+        "theta": 0.43101370334625244,
+        "alpha": 0.4868190586566925,
+        "beta": 0.3797948956489563,
+        "gamma": 0.028811585158109665
+      },
+      "n_trials": 82
+    },
+    "mag_102ch": {
+      "batch_weighted_pcc": 0.4104951669772466,
+      "pcc_trial_weighted": {
+        "mean": 0.3931163135098248,
+        "ci_low": 0.3874191363228531,
+        "ci_high": 0.3997973364755148,
+        "std": 0.02881763647349596
+      },
+      "nmse_trial_weighted": {
+        "mean": 0.8973401174312685,
+        "ci_low": 0.888042503813418,
+        "ci_high": 0.9058782384344717,
+        "std": 0.04103819103795149
+      },
+      "amp_ratio_trial_weighted": {
+        "mean": 0.6614232746566214,
+        "ci_low": 0.6533896032993387,
+        "ci_high": 0.6690538143966256,
+        "std": 0.036544747730797286
+      },
+      "band_power_ratios_rec_over_target": {
+        "delta": 0.6035922765731812,
+        "theta": 0.4943174421787262,
+        "alpha": 0.36252060532569885,
+        "beta": 0.302919864654541,
+        "gamma": 0.06399553269147873
+      },
+      "n_trials": 82
+    },
+    "grad_204ch": {
+      "batch_weighted_pcc": 0.4473156879345576,
+      "pcc_trial_weighted": {
+        "mean": 0.4450107874666772,
+        "ci_low": 0.438906201747496,
+        "ci_high": 0.45157867534676704,
+        "std": 0.029408308417757007
+      },
+      "nmse_trial_weighted": {
+        "mean": 0.8090384057382258,
+        "ci_low": 0.8024143280597722,
+        "ci_high": 0.8150814042403931,
+        "std": 0.029399011537189813
+      },
+      "amp_ratio_trial_weighted": {
+        "mean": 0.5578195765251066,
+        "ci_low": 0.5521840467322163,
+        "ci_high": 0.5641371135122892,
+        "std": 0.028047049873335665
+      },
+      "band_power_ratios_rec_over_target": {
+        "delta": 0.4013943672180176,
+        "theta": 0.45160841941833496,
+        "alpha": 0.5467061996459961,
+        "beta": 0.3662193715572357,
+        "gamma": 0.02228969894349575
+      },
+      "n_trials": 82
+    },
+    "mag_as_grad": {
+      "batch_weighted_pcc": 0.7129924893379211,
+      "pcc_trial_weighted": {
+        "mean": 0.711028054720018,
+        "ci_low": 0.7056158288041265,
+        "ci_high": 0.7165922501101726,
+        "std": 0.025372068581857983
+      },
+      "nmse_trial_weighted": {
+        "mean": 0.48929026177743584,
+        "ci_low": 0.4812028254586749,
+        "ci_high": 0.49708136035720024,
+        "std": 0.03690731352839856
+      },
+      "amp_ratio_trial_weighted": {
+        "mean": 0.7348228540362381,
+        "ci_low": 0.7293687938371809,
+        "ci_high": 0.7401781296584664,
+        "std": 0.025372090826191577
+      },
+      "band_power_ratios_rec_over_target": {
+        "delta": 0.688447892665863,
+        "theta": 0.5991137027740479,
+        "alpha": 0.5569518208503723,
+        "beta": 0.43467050790786743,
+        "gamma": 0.06761603057384491
+      },
+      "n_trials": 82
+    },
+    "paired_trial_contrast_mag_as_grad_minus_mag": {
+      "note": "Within-participant across-trial summary for sub-01 run-01 only (trials are not independent participants).",
+      "delta_pcc": 0.31791174121019317,
+      "trial_bootstrap_ci_low": 0.31297101670103833,
+      "trial_bootstrap_ci_high": 0.32297526455325326,
+      "n_trials_positive": 82,
+      "n_trials": 82
+    }
+  }
+}
