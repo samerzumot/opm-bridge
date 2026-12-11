@@ -34,7 +34,7 @@ FACTORIAL_SOURCE = Path(
         RESULTS / "corrected-2026-11-12/summary_phase4_nottingham_factorial_and_seeds.json",
     )
 ).resolve()
-OUT = BASE / "figures"
+OUT = Path(os.environ.get("OPM_FIGURE_OUT", BASE / "figures")).resolve()
 OUT.mkdir(exist_ok=True)
 
 INK = "#0A1F1C"
@@ -46,7 +46,9 @@ BAND = "#F2F4F3"
 
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "mathtext.fontset": "dejavusans",
         "font.size": 7.0,
         "axes.labelsize": 7.0,
         "axes.titlesize": 7.5,
@@ -87,7 +89,10 @@ def exact_sign_flip_p(delta: np.ndarray) -> float:
 
 
 def panel_label(ax, letter: str, text: str) -> None:
-    ax.set_title(f"{letter}  {text}", loc="left", fontweight="bold", pad=4, color=INK)
+    # Journal style: bold panel letter, regular-weight title.
+    ax.set_title(letter, loc="left", fontsize=8.5, fontweight="bold", pad=4, color=INK)
+    ax.annotate(text, xy=(0, 1), xycoords="axes fraction", xytext=(11, 4),
+                textcoords="offset points", ha="left", va="baseline", fontsize=7.5, color=INK)
 
 
 def slopegraph(ax, arrays: Sequence[np.ndarray], labels: Sequence[str], ylabel: str) -> None:
@@ -232,7 +237,7 @@ single_rows = contrast_panel(
         ("Reversed orientation", per_subject["flip_orientation"] - per_subject["default"]),
         ("Scrambled geometry", per_subject["scramble_channels"] - per_subject["default"]),
     ],
-    r"$\Delta$ PCC vs default tag",
+    "Δ PCC vs default tag",
 )
 panel_label(axes[0, 1], "B", "Single-axis OPM (N=21)")
 axes[0, 1].set_xlim(-0.045, 0.165)
@@ -274,7 +279,7 @@ tri_rows = contrast_panel(
         ("GRAD, Soft-HFC", factorial_contrasts["softhfc_grad_grouping"]),
         ("GRAD, raw", factorial_contrasts["raw_grad_grouping"]),
     ],
-    r"Axis minus random, $\Delta$ PCC",
+    "Axis minus random, Δ PCC",
 )
 panel_label(axes[1, 1], "E", "Triaxial OPM (N=10)")
 axes[1, 1].set_xlim(-0.012, 0.155)

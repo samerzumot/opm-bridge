@@ -1,0 +1,182 @@
+{
+  "single_axis_contrasts": [
+    {
+      "row": "Gradiometer tag",
+      "mean": 0.13178867598374686,
+      "ci_low": 0.1275264937608015,
+      "ci_high": 0.13595043892661732,
+      "consistent": 21,
+      "direction": "positive",
+      "n": 21
+    },
+    {
+      "row": "Zero orientation",
+      "mean": -0.014160946721122378,
+      "ci_low": -0.016022107448606264,
+      "ci_high": -0.012436385239873613,
+      "consistent": 21,
+      "direction": "negative",
+      "n": 21
+    },
+    {
+      "row": "Reversed orientation",
+      "mean": -0.016108959913253784,
+      "ci_low": -0.018268112341562906,
+      "ci_high": -0.013877158168525926,
+      "consistent": 21,
+      "direction": "negative",
+      "n": 21
+    },
+    {
+      "row": "Scrambled geometry",
+      "mean": -0.01708907527582986,
+      "ci_low": -0.022456913122109005,
+      "ci_high": -0.011476612268459245,
+      "consistent": 19,
+      "direction": "negative",
+      "n": 21
+    }
+  ],
+  "triaxial_contrasts": [
+    {
+      "row": "MAG, Soft-HFC",
+      "mean": 0.1062703945168427,
+      "ci_low": 0.09953250927473642,
+      "ci_high": 0.11341630439278445,
+      "consistent": 10,
+      "direction": "positive",
+      "n": 10
+    },
+    {
+      "row": "MAG, raw",
+      "mean": 0.11126192350472723,
+      "ci_low": 0.10375872452286558,
+      "ci_high": 0.12034124605832178,
+      "consistent": 10,
+      "direction": "positive",
+      "n": 10
+    },
+    {
+      "row": "GRAD, Soft-HFC",
+      "mean": 0.07502528616715044,
+      "ci_low": 0.06592006085759823,
+      "ci_high": 0.08387473319107222,
+      "consistent": 10,
+      "direction": "positive",
+      "n": 10
+    },
+    {
+      "row": "GRAD, raw",
+      "mean": 0.06811838097160772,
+      "ci_low": 0.056256817911707266,
+      "ci_high": 0.07973876180748145,
+      "consistent": 10,
+      "direction": "positive",
+      "n": 10
+    }
+  ],
+  "decoding": [
+    {
+      "row": "MAG mono",
+      "probe": 48.99999999999999,
+      "probe_ci": [
+        44.472222222222214,
+        52.54201388888886
+      ],
+      "classical": 54.61111111111111,
+      "classical_ci": [
+        51.04166666666667,
+        57.88923611111108
+      ],
+      "consistent": 8,
+      "n": 10
+    },
+    {
+      "row": "MAG rand",
+      "probe": 50.40277777777778,
+      "probe_ci": [
+        44.62499999999999,
+        55.18055555555556
+      ],
+      "classical": 54.61111111111111,
+      "classical_ci": [
+        51.04166666666667,
+        57.88923611111108
+      ],
+      "consistent": 7,
+      "n": 10
+    },
+    {
+      "row": "MAG axis",
+      "probe": 51.02777777777778,
+      "probe_ci": [
+        46.06944444444444,
+        55.31944444444444
+      ],
+      "classical": 54.61111111111111,
+      "classical_ci": [
+        51.04166666666667,
+        57.88923611111108
+      ],
+      "consistent": 8,
+      "n": 10
+    },
+    {
+      "row": "GRAD mono",
+      "probe": 50.40277777777778,
+      "probe_ci": [
+        45.65277777777778,
+        54.54201388888885
+      ],
+      "classical": 54.61111111111111,
+      "classical_ci": [
+        51.04166666666667,
+        57.88923611111108
+      ],
+      "consistent": 6,
+      "n": 10
+    },
+    {
+      "row": "GRAD rand",
+      "probe": 50.33333333333333,
+      "probe_ci": [
+        46.583333333333336,
+        53.555902777777746
+      ],
+      "classical": 54.61111111111111,
+      "classical_ci": [
+        51.04166666666667,
+        57.88923611111108
+      ],
+      "consistent": 8,
+      "n": 10
+    },
+    {
+      "row": "GRAD axis",
+      "probe": 53.11111111111111,
+      "probe_ci": [
+        48.41666666666667,
+        57.486458333333296
+      ],
+      "classical": 54.61111111111111,
+      "classical_ci": [
+        51.04166666666667,
+        57.88923611111108
+      ],
+      "consistent": 6,
+      "n": 10
+    }
+  ],
+  "squid_control": {
+    "mag_102ch": 0.4104951669772466,
+    "grad_204ch": 0.4473156879345576,
+    "mag_as_grad": 0.7129924893379211
+  },
+  "slopegraph_means": {
+    "single_axis_default": 0.2500615041880381,
+    "single_axis_opm_as_grad": 0.3818501801717849,
+    "triaxial_monolithic_softhfc": 0.345708836295775,
+    "triaxial_random_softhfc": 0.37847865404117675,
+    "triaxial_axis_split": 0.48474904855801954
+  }
+}

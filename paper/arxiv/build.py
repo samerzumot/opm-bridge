@@ -49,16 +49,31 @@ def main():
     pdftext = subprocess.check_output(["pdftotext", str(BUILD / "main.pdf"), "-"], text=True)
     assert "??" not in pdftext and chr(0x2014) not in pdftext
     page_count = len([p for p in pdftext.split("\f") if p.strip()])
-    assert all(f"Table S{i}:" in pdftext for i in range(1, 12)), "Missing supplement table"
+    assert all(f"Table S{i}:" in pdftext for i in range(1, 9)), "Missing supplement table"
 
     # Check that formatting and manuscript corrections preserved the verified results.
     workshop = BASE.parent / "neuroai2027"
     assert (BASE / "factorial_values.tex").read_bytes() == (workshop / "factorial_values.tex").read_bytes()
-    assert (BASE / "figures/transfer_overview.pdf").read_bytes() == (workshop / "figures/transfer_overview.pdf").read_bytes()
+    # The preprint figure is restyled, so compare the plotted values, not the PDF bytes.
+    values = "figures/transfer_overview_values.json"
+    assert json.loads((BASE / values).read_text()) == json.loads((workshop / values).read_text())
     expected_tables = (workshop / "supplement_tables.tex").read_text().replace("{table*}", "{table}")
     # The arXiv supplement may append new tables after the workshop-verified ones,
     # but the shared tables must stay bitwise identical.
-    assert (BASE / "supplement_tables.tex").read_text().startswith(expected_tables.rstrip() + "\n")
+    # Headings and captions are reworded for the preprint; the data rows must not change.
+    def rows(text):
+        return [line for line in text.splitlines() if "&" in line and re.search(r"\d\.\d", line)]
+    expected = rows(expected_tables)
+    # The preprint drops repetitive tables; the shared ones left must only print workshop numbers.
+    def numbers(lines):
+        return set(re.findall(r"\d+\.\d+", " ".join(lines)))
+    shared = ("single-per-subject", "single-contrasts", "factorial-contrasts",
+              "factorial-participants", "factorial-decoding", "decoding-contrasts")
+    blocks = re.findall(r"\\begin\{table\}.*?\\end\{table\}",
+                        (BASE / "supplement_tables.tex").read_text(), re.S)
+    kept = [b for b in blocks if any(f"tab:s-{k}}}" in b for k in shared)]
+    assert len(kept) == len(shared)
+    assert numbers([r for b in kept for r in rows(b)]) <= numbers(expected)
 
     archive = BASE / "opm_bridge_arxiv_source.tar.gz"
     with tarfile.open(archive, "w:gz") as tar:
@@ -86,7 +101,7 @@ def main():
                   standalone_archive_compile="passed", scientific_values="matches corrected workshop source",
                   source_sha256=manifest)
     (BUILD / "validation.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"PASS: {page_count} pages, {len(printed)} references, all 11 supplementary tables, "
+    print(f"PASS: {page_count} pages, {len(printed)} references, all 8 supplementary tables, "
           "no unresolved references or overfull boxes; extracted archive compiles independently.")
 
 

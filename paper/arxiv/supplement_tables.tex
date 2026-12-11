@@ -28,7 +28,7 @@ P21 & \texttt{sub-23} & 0.2226 & 0.3647 & 0.1990 & 0.2020 & 0.2368 \\
 \midrule
 Mean & -- & 0.2501 & 0.3819 & 0.2359 & 0.2340 & 0.2330 \\
 \bottomrule\end{tabular}
-\caption{Zero-shot reconstruction PCC per participant on FACE-DEC (ds005107), 50 shared channels, Soft-HFC $\alpha=0.25$. Each saved record index (P01--P21) is mapped to its sorted OpenNeuro \texttt{ds005107} participant ID (the public release omits \texttt{sub-05} and \texttt{sub-12}). Waveforms are identical across columns; only the metadata supplied to the tokenizer differs.}
+\caption{Zero-shot reconstruction PCC per participant on FACE-DEC (ds005107), 50 shared channels, Soft-HFC $\alpha=0.25$. Each participant index (P01--P21) is mapped to its sorted OpenNeuro \texttt{ds005107} participant ID (the public release omits \texttt{sub-05} and \texttt{sub-12}). Waveforms are identical across columns; only the metadata supplied to the tokenizer differs.}
 \label{tab:s-single-per-subject}\end{table}
 
 \begin{table}[htbp]\centering\small
@@ -43,27 +43,6 @@ Scrambled geometry & $-0.0171$ & $[-0.0225, -0.0115]$ & 19/21 & 4.58e-05 \\
 \bottomrule\end{tabular}
 \caption{Paired single-axis contrasts, 21 participants. Confidence intervals are percentile bootstrap over participants, 20{,}000 resamples, seed 0. The consistency column counts participants moving in the stated direction. $p$ is the exact two-sided sign-flip permutation value enumerating all $2^{21}$ assignments.}
 \label{tab:s-single-contrasts}\end{table}
-
-\begin{table}[htbp]\centering\small
-\begin{tabular}{lllrr}
-\toprule
-Filter & Tag & Partition & Mean PCC & 95\% CI \\
-\midrule
-Raw & MAG & Monolithic & 0.3727 & [0.3406, 0.4051] \\
-Raw & MAG & Random & 0.4015 & [0.3718, 0.4311] \\
-Raw & MAG & Axis & 0.5128 & [0.4834, 0.5434] \\
-Raw & GRAD & Monolithic & 0.3732 & [0.3387, 0.4074] \\
-Raw & GRAD & Random & 0.4176 & [0.3891, 0.4458] \\
-Raw & GRAD & Axis & 0.4857 & [0.4647, 0.5063] \\
-Soft-HFC & MAG & Monolithic & 0.3457 & [0.3100, 0.3808] \\
-Soft-HFC & MAG & Random & 0.3785 & [0.3457, 0.4105] \\
-Soft-HFC & MAG & Axis & 0.4847 & [0.4508, 0.5185] \\
-Soft-HFC & GRAD & Monolithic & 0.3469 & [0.3141, 0.3794] \\
-Soft-HFC & GRAD & Random & 0.3981 & [0.3707, 0.4251] \\
-Soft-HFC & GRAD & Axis & 0.4732 & [0.4505, 0.4956] \\
-\bottomrule\end{tabular}
-\caption{Full-array factorial reconstruction. Trial-weighted participant PCC; random scores average ten seeds within participant. All intervals use 20{,}000 participant bootstrap draws with seed 0. Neither seeds nor trials are treated as independent participants.}
-\label{tab:s-factorial-cohort}\end{table}
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{llrrrr}
@@ -116,34 +95,13 @@ Soft-HFC & P08 & 0.3541 & 0.3895 & 0.4937 & 0.3677 & 0.4223 & 0.5003 \\
 Soft-HFC & P09 & 0.3674 & 0.3998 & 0.5086 & 0.3688 & 0.4134 & 0.4935 \\
 Soft-HFC & P10 & 0.3786 & 0.4109 & 0.5201 & 0.3765 & 0.4211 & 0.4847 \\
 \bottomrule\end{tabular}
-\caption{Full-array factorial PCC per participant. Indices follow sorted dataset participant IDs. Random columns average the ten saved seeds; other columns use one condition per participant.}
+\caption{Full-array factorial PCC per participant. Indices follow sorted dataset participant IDs. Random columns average the ten seeds; other columns use one condition per participant.}
 \label{tab:s-factorial-participants}\end{table}
-
-\begin{table}[htbp]\centering\small
-\begin{tabular}{lrrrr}
-\toprule
-Seed & Raw MAG & Raw GRAD & Soft-HFC MAG & Soft-HFC GRAD \\
-\midrule
-42 & +0.1121 & +0.0662 & +0.1077 & +0.0747 \\
-101 & +0.1107 & +0.0704 & +0.1051 & +0.0776 \\
-102 & +0.1106 & +0.0709 & +0.1047 & +0.0777 \\
-103 & +0.1108 & +0.0625 & +0.1059 & +0.0690 \\
-104 & +0.1140 & +0.0675 & +0.1076 & +0.0736 \\
-105 & +0.1211 & +0.0773 & +0.1173 & +0.0841 \\
-106 & +0.1128 & +0.0715 & +0.1072 & +0.0788 \\
-107 & +0.0999 & +0.0584 & +0.0958 & +0.0646 \\
-108 & +0.1126 & +0.0672 & +0.1083 & +0.0738 \\
-109 & +0.1080 & +0.0693 & +0.1031 & +0.0763 \\
-\midrule
-SD & 0.0050 & 0.0049 & 0.0051 & 0.0051 \\
-\bottomrule\end{tabular}
-\caption{Seed-specific cohort axis-minus-random PCC contrasts, trial-weighted. SD is the descriptive population SD across the ten observed seed-specific means (divisor ten), not a standard error. Group sizes exactly match axis counts in the generating script. Every participant contrast is positive for every seed in all four tag/filter combinations.}
-\label{tab:s-factorial-seeds}\end{table}
 
 \begin{table}[htbp]\centering\small
 \begin{tabular}{lllrrrr}
 \toprule
-Filter & Tag & Partition & Probe [95\% CI] & Ctrl A & Classical [95\% CI] & Cl. $>$ Pr. \\
+Filter & Tag & Partition & Probe [95\% CI] & Random init. & Classical [95\% CI] & Cl. $>$ Pr. \\
 \midrule
 Raw & MAG & Monolithic & 48.88 [43.44, 52.93] & 51.49 & 53.78 [50.43, 56.81] & 8/10 \\
 Raw & MAG & Random & 49.65 [44.06, 55.07] & 49.75 & 53.78 [50.43, 56.81] & 6/10 \\
@@ -158,7 +116,7 @@ Soft-HFC & GRAD & Monolithic & 50.40 [45.65, 54.54] & 50.58 & 54.61 [51.04, 57.8
 Soft-HFC & GRAD & Random & 50.33 [46.58, 53.56] & 49.17 & 54.61 [51.04, 57.89] & 8/10 \\
 Soft-HFC & GRAD & Axis & 53.11 [48.42, 57.49] & 50.43 & 54.61 [51.04, 57.89] & 6/10 \\
 \bottomrule\end{tabular}
-\caption{Full-array factorial tactile finger-stimulation (Braille) balanced accuracy (\%), with participant bootstrap intervals. Ctrl A denotes the random-initialization control. Random decoding is available only at seed 42, with group sizes exactly matched to the axes; reconstruction averages ten seeds. Every pretrained-probe interval includes chance; this does not establish equivalence. Paired exact two-sided sign-flip tests of classical minus pretrained probe give $p \ge 0.055$ in 11/12 configurations (up to $p = 0.637$; only Soft-HFC GRAD random reaches $p = 0.0293$ unadjusted).}
+\caption{Full-array factorial tactile finger-stimulation (Braille) balanced accuracy (\%), with participant bootstrap intervals. Random init.\ denotes the untrained model. Random decoding is available only at seed 42, with group sizes exactly matched to the axes; reconstruction averages ten seeds. Every pretrained-probe interval includes chance.}
 \label{tab:s-factorial-decoding}\end{table}
 
 \begin{table}[htbp]\centering\small
@@ -175,26 +133,26 @@ Soft-HFC & MAG & Axis minus random & $+0.6250$ & $[-2.0556, +3.2500]$ & 6/10 & 6
 Soft-HFC & GRAD & Axis minus mono & $+2.7083$ & $[-0.5278, +6.0000]$ & 6/10 & 1.58e-01 \\
 Soft-HFC & GRAD & Axis minus random & $+2.7778$ & $[-0.8472, +6.4861]$ & 7/10 & 1.99e-01 \\
 \bottomrule\end{tabular}
-\caption{Paired pretrained-probe decoding contrasts in balanced-accuracy percentage points, ten participants. Random partitions use seed 42. Intervals use 20{,}000 participant bootstrap draws; exact two-sided sign-flip tests are exploratory and unadjusted for multiplicity. Positive counts strictly positive participant differences. Every interval includes zero; this does not establish equivalence.}
+\caption{Paired pretrained-probe decoding contrasts in balanced-accuracy percentage points, ten participants. Random partitions use seed 42. Intervals use 20{,}000 participant bootstrap draws; exact two-sided sign-flip tests are exploratory and unadjusted for multiplicity. Positive counts strictly positive participant differences. Every interval includes zero.}
 \label{tab:s-decoding-contrasts}\end{table}
 
 \begin{table}[htbp]\centering\small
-\begin{tabular}{llrrrrr}
+\begin{tabular}{llrrrr}
 \toprule
-Filter & Mode & Ledger PCC & Rerun PCC & NMSE & Amp.\ ratio & Evoked \\
+Filter & Mode & PCC & NMSE & Amp.\ ratio & Evoked \\
 \midrule
-Soft-HFC & Default (\texttt{MAG=1}) & 0.2501 & 0.2501 & 1.1555 & 0.7184 & 0.2201 \\
-Soft-HFC & Gradiometer tag (\texttt{GRAD=2}) & 0.3819 & 0.3818 & 0.8966 & 0.6127 & 0.3565 \\
-Soft-HFC & Zero orientation & 0.2359 & 0.2359 & 0.9878 & 0.4501 & 0.1657 \\
-Soft-HFC & Reversed orientation & 0.2340 & 0.2340 & 0.9981 & 0.4669 & 0.1677 \\
-Soft-HFC & Scrambled geometry & 0.2330 & 0.2330 & 1.1758 & 0.7085 & 0.1884 \\
-Raw & Default (\texttt{MAG=1}) & -- & 0.2911 & 1.1563 & 0.7839 & 0.2480 \\
-Raw & Gradiometer tag (\texttt{GRAD=2}) & -- & 0.4082 & 0.8729 & 0.6304 & 0.3701 \\
-Raw & Zero orientation & -- & 0.2805 & 0.9632 & 0.4923 & 0.1992 \\
-Raw & Reversed orientation & -- & 0.2693 & 0.9750 & 0.4928 & 0.1907 \\
-Raw & Scrambled geometry & -- & 0.2331 & 1.1753 & 0.7081 & 0.1886 \\
+Soft-HFC & Default (\texttt{MAG=1}) & 0.2501 & 1.1555 & 0.7184 & 0.2201 \\
+Soft-HFC & Gradiometer tag (\texttt{GRAD=2}) & 0.3819 & 0.8966 & 0.6127 & 0.3565 \\
+Soft-HFC & Zero orientation & 0.2359 & 0.9878 & 0.4501 & 0.1657 \\
+Soft-HFC & Reversed orientation & 0.2340 & 0.9981 & 0.4669 & 0.1677 \\
+Soft-HFC & Scrambled geometry & 0.2330 & 1.1758 & 0.7085 & 0.1884 \\
+Raw & Default (\texttt{MAG=1}) & 0.2911 & 1.1563 & 0.7839 & 0.2480 \\
+Raw & Gradiometer tag (\texttt{GRAD=2}) & 0.4082 & 0.8729 & 0.6304 & 0.3701 \\
+Raw & Zero orientation & 0.2805 & 0.9632 & 0.4923 & 0.1992 \\
+Raw & Reversed orientation & 0.2693 & 0.9750 & 0.4928 & 0.1907 \\
+Raw & Scrambled geometry & 0.2331 & 1.1753 & 0.7081 & 0.1886 \\
 \bottomrule\end{tabular}
-\caption{Corrected-pipeline FACE-DEC rerun, 21 participants. Ledger and rerun PCC use the original evaluation protocol; every recomputed Soft-HFC value matches the ledger to within $2\times10^{-6}$. NMSE, amplitude ratio and the evoked score are computed over all 256 trials per participant; the evoked split-half ceiling of the target is $0.856$ in both filtering regimes. The raw rows had no historical ledger entry. Tag-effect paired contrasts (gradiometer tag minus default): PCC $+0.1318$ $[+0.1275, +0.1359]$ under Soft-HFC and $+0.1171$ $[+0.1134, +0.1206]$ raw; evoked $+0.1363$ and $+0.1221$; each positive in all 21 participants, exact two-sided sign-flip $p<10^{-5}$.}
+\caption{FACE-DEC reconstruction metrics, 21 participants, over all 256 trials each. NMSE is per-trial mean squared error divided by target power; the amplitude ratio compares reconstruction with target amplitude. The evoked split-half ceiling of the target is $0.856$ in both filtering conditions. Tag-effect paired contrasts (gradiometer tag minus default): PCC $+0.1318$ $[+0.1275, +0.1360]$ under Soft-HFC and $+0.1171$ $[+0.1134, +0.1206]$ raw; evoked $+0.1363$ and $+0.1221$; each positive in all 21 participants, exact two-sided sign-flip $p<10^{-5}$.}
 \label{tab:s-facedec-rerun}\end{table}
 
 \begin{table}[htbp]\centering\small
@@ -211,19 +169,6 @@ Soft-HFC & Random (seed 42) & 0.3770 [0.3442, 0.4096] & 0.9839 & 0.0644 \\
 Soft-HFC & Spatial cluster & 0.4106 [0.3763, 0.4442] & 0.9296 & 0.0759 \\
 Soft-HFC & Axis & 0.4847 [0.4516, 0.5185] & 0.8274 & 0.0936 \\
 \bottomrule\end{tabular}
-\caption{Spatial-cluster control on the triaxial cohort, magnetometer tag, ten participants, with participant bootstrap intervals. The evoked split-half ceiling of the target is $0.2006$ raw and $0.2055$ under Soft-HFC. Paired contrasts: axis minus spatial $+0.0728$ $[+0.0647, +0.0812]$ raw and $+0.0741$ $[+0.0685, +0.0805]$ Soft-HFC; spatial minus random $+0.0393$ raw and $+0.0336$ Soft-HFC; each positive in all ten participants, as is the evoked axis-minus-random contrast ($+0.0301$ raw), so each exact two-sided sign-flip $p$ equals the $n{=}10$ floor of $0.0020$. Under the gradiometer tag the spatial control falls below random ($-0.0232$ raw, $-0.0233$ Soft-HFC) while axis exceeds spatial by $+0.0894$ raw and $+0.0980$ Soft-HFC.}
+\caption{Spatial-cluster control on the triaxial cohort, magnetometer tag, ten participants, with participant bootstrap intervals. The evoked split-half ceiling of the target is $0.2006$ raw and $0.2055$ under Soft-HFC. Axis minus spatial under Soft-HFC is $+0.0741$ $[+0.0685, +0.0805]$. Under the gradiometer tag the spatial control falls below random ($-0.0232$ raw, $-0.0233$ Soft-HFC).}
 \label{tab:s-spatial-controls}\end{table}
-
-\begin{table}[htbp]\centering\small
-\begin{tabular}{lrrrrr}
-\toprule
-$\alpha$ & Monolithic & Axis & $\Delta$ (Axis $-$ Mono) & Positive & Exact $p$ \\
-\midrule
-0.1 & 0.3628 & 0.5026 & $+0.1398$ & 10/10 & 1.95e-03 \\
-0.25 (main grid) & 0.3457 & 0.4847 & $+0.1390$ & 10/10 & 1.95e-03 \\
-0.5 & 0.3107 & 0.4514 & $+0.1407$ & 10/10 & 1.95e-03 \\
-1.0 (full HFC) & 0.2385 & 0.3921 & $+0.1537$ & 10/10 & 1.95e-03 \\
-\bottomrule\end{tabular}
-\caption{Soft-HFC shrinkage sweep, magnetometer tag, mean PCC over ten participants. $\alpha=1.0$ is standard full homogeneous field correction, which is rank-reducing; $\alpha=0.25$ is the value used in the main grid. The axis-over-monolithic gain is stable across the shrinkage range and largest under full HFC. The exact $p$ of $2.0\times10^{-3}$ is the $n=10$ floor.}
-\label{tab:s-alpha-sweep}\end{table}
 

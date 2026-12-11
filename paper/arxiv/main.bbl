@@ -1,4 +1,4 @@
-\begin{thebibliography}{14}
+\begin{thebibliography}{15}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -62,16 +62,28 @@ Molly Rea, Elena Boto, Niall Holmes, Ryan Hill, James Osborne, Natalie Rhodes,
 \newblock \doi{10.1111/nyas.14890}.
 \newblock URL \url{https://doi.org/10.1111/nyas.14890}.
 
-\bibitem[Rier et~al.(2024)Rier, Rhodes, Pakenham, Boto, Holmes, Hill,
-  Reina~Rivero, Shah, Doyle, Osborne, Bowtell, Taylor, and
+\bibitem[Rier et~al.(2024{\natexlab{a}})Rier, Rhodes, Pakenham, Boto, Holmes,
+  Hill, Reina~Rivero, Shah, Doyle, Osborne, Bowtell, Taylor, and
   Brookes]{rier2024dataset}
 Lukas Rier, Natalie Rhodes, Daisie Pakenham, Elena Boto, Niall Holmes, Ryan~M.
   Hill, Gonzalo Reina~Rivero, Vishal Shah, Cody Doyle, James Osborne, Richard
   Bowtell, Margot Taylor, and Matthew Brookes.
 \newblock Tracking the neurodevelopmental trajectory of beta band oscillations
-  with {OPM-MEG}, 2024.
+  with {OPM-MEG}, 2024{\natexlab{a}}.
 \newblock URL \url{https://zenodo.org/records/11126593}.
 \newblock Dataset, version 1.0.0.
+
+\bibitem[Rier et~al.(2024{\natexlab{b}})Rier, Rhodes, Pakenham, Boto, Holmes,
+  Hill, Reina~Rivero, Shah, Doyle, Osborne, Bowtell, Taylor, and
+  Brookes]{rier2024elife}
+Lukas Rier, Natalie Rhodes, Daisie~O. Pakenham, Elena Boto, Niall Holmes,
+  Ryan~M. Hill, Gonzalo Reina~Rivero, Vishal Shah, Cody Doyle, James Osborne,
+  Richard~W. Bowtell, Margot Taylor, and Matthew~J. Brookes.
+\newblock Tracking the neurodevelopmental trajectory of beta band oscillations
+  with optically pumped magnetometer-based magnetoencephalography.
+\newblock \emph{eLife}, 13:\penalty0 RP94561, 2024{\natexlab{b}}.
+\newblock \doi{10.7554/eLife.94561}.
+\newblock URL \url{https://doi.org/10.7554/eLife.94561}.
 
 \bibitem[Seymour et~al.(2022)Seymour, Alexander, Mellor, O'Neill, Tierney,
   Barnes, and Maguire]{seymour2022interference}
